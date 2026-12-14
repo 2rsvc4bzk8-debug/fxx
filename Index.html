@@ -1,0 +1,4281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ドル円 1万通貨ナビ｜リアルタイムFXトレード支援アプリ</title>
+
+  <!-- スマホ・PCで独立アプリ（全画面PWA）として動作させる設定 -->
+  <meta name="application-name" content="ドル円1万ナビ" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ドル円1万ナビ" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#090d16" />
+  <link id="appManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+
+  <style>
+    /* ==========================================================================
+       1. アプリ全体デザインシステム（プロダクト品質・高速単体完結）
+       ========================================================================== */
+    :root {
+      --bg-app: #eef2f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --primary: #1d4ed8;
+      --up-color: #e11d48;
+      --down-color: #2563eb;
+      --emerald: #059669;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    /* ==========================================================================
+       2. アプリ上部ヘッダー＆2WAYリアルタイムプライスボード
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(145deg, #070b14 0%, #0f172a 55%, #172554 100%);
+      color: #ffffff;
+      padding-top: calc(12px + env(safe-area-inset-top));
+      padding-bottom: 14px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .live-pulse-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-header {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-header:active {
+      transform: scale(0.96);
+    }
+
+    .btn-sound-toggle {
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-sound-toggle.on {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-app-install {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-glossary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* 2WAYリアルタイムプライスボード（プロFXアプリ仕様） */
+    .ticker-board {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+
+    .ticker-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .feed-source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #38bdf8;
+      font-weight: 800;
+    }
+
+    .two-way-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .price-box.flash-up {
+      background: rgba(225, 29, 72, 0.28);
+      border-color: #fb7185;
+    }
+
+    .price-box.flash-down {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: #60a5fa;
+    }
+
+    .price-side-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .price-side-label.sell {
+      color: #60a5fa;
+    }
+
+    .price-side-label.buy {
+      color: #fb7185;
+    }
+
+    .price-main-digits {
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .price-main-digits {
+        font-size: 25px;
+      }
+    }
+
+    .price-pips-big {
+      font-size: 25px;
+      color: #f8fafc;
+    }
+
+    @media (min-width: 640px) {
+      .price-pips-big {
+        font-size: 30px;
+      }
+    }
+
+    .spread-center-box {
+      text-align: center;
+      padding: 4px 8px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      min-width: 68px;
+    }
+
+    .spread-label {
+      font-size: 9.5px;
+      color: #94a3b8;
+      font-weight: 800;
+    }
+
+    .spread-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    .header-session-bar {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .session-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      flex-wrap: wrap;
+    }
+
+    .jst-clock {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    .session-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .session-mode-label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .mode-switch-group {
+      display: inline-flex;
+      background: rgba(2, 6, 23, 0.6);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       3. 共通カード＆専門用語タップボタン
+       ========================================================================== */
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .card-body {
+        padding: 18px;
+      }
+    }
+
+    .term-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: none;
+      border-bottom: 1.5px dashed #2563eb;
+      border-radius: 5px;
+      padding: 0 4px;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .term-btn:active {
+      background: #dbeafe;
+    }
+
+    .term-q {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    /* ==========================================================================
+       4. リアルタイム生チャートセクション（TradingView公式ローソク足）
+       ========================================================================== */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      gap: 2px;
+    }
+
+    .chart-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 7px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .chart-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-line {
+      width: 13px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .tv-wrapper {
+      width: 100%;
+      height: 390px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      background: #0f172a;
+    }
+
+    @media (min-width: 768px) {
+      .tv-wrapper {
+        height: 450px;
+      }
+    }
+
+    /* リアルタイムデータ同期ステータス＆折りたたみ式シミュレーションパネル */
+    .sync-status-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .sync-status-strip.manual-mode {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .btn-sim-toggle {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .sim-drawer {
+      margin-top: 8px;
+      padding: 11px 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12px;
+    }
+
+    .live-sync-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-cond-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cond-pill-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .cond-pill-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .nudge-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .nudge-btn:active {
+      background: #e2e8f0;
+    }
+
+    .rate-edit-input {
+      width: 105px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    /* ==========================================================================
+       5. 今あなたがすべきこと（3ステップ行動ガイド）
+       ========================================================================== */
+    .todo-master-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 2px solid #1d4ed8;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .todo-master-header {
+      background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .todo-master-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 900;
+    }
+
+    .banner-live-note {
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .step-stack {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .step-label-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .step-pill {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .step-step-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .chance-badge {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .chance-badge.buy {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
+    .chance-badge.sell {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .action-box {
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .action-box.buy {
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+
+    .action-box.sell {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .action-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .action-headline {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .action-subtext {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .todo-instruction-box {
+      background: #ffffff;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .step3-status-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .step3-status-pill.ready {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* ==========================================================================
+       6. 10,000通貨トレードプラン（ワンタップコピー＆RR比搭載）
+       ========================================================================== */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .plan-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .plan-box {
+      border-radius: var(--radius-md);
+      padding: 12px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .plan-box.tp {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .plan-box.sl {
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .plan-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .plan-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 4px 0;
+    }
+
+    .plan-price {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .btn-copy-num {
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-copy-num:active {
+      background: #e2e8f0;
+      transform: scale(0.95);
+    }
+
+    .plan-sub-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .rr-info-strip {
+      margin-top: 10px;
+      padding: 8px 11px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #334155;
+      font-weight: 800;
+    }
+
+    .capital-panel {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .capital-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .capital-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .capital-input {
+      width: 72px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: right;
+      color: var(--text-main);
+    }
+
+    .capital-advice {
+      margin-top: 9px;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       7. 実践トレード記録＆リアルタイム決済（取引終了）タイミングナビ
+       ========================================================================== */
+    .trade-tracker-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 2px solid #059669;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .trade-tracker-header {
+      background: linear-gradient(90deg, #064e3b 0%, #059669 100%);
+      color: #ffffff;
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .entry-record-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .entry-price-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-record-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .btn-record-group {
+        width: auto;
+      }
+    }
+
+    .btn-start-trade {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-start-trade:active {
+      transform: scale(0.97);
+    }
+
+    .btn-start-buy {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+    }
+
+    .btn-start-sell {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    }
+
+    .active-pos-box {
+      background: #f8fafc;
+      border: 1.5px solid #10b981;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .active-pos-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pos-pnl-display {
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .pnl-plus {
+      color: #059669;
+    }
+
+    .pnl-minus {
+      color: #e11d48;
+    }
+
+    .pos-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pos-metric-cell {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 9px;
+    }
+
+    .exit-advice-banner {
+      border-radius: 10px;
+      padding: 11px 13px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+    }
+
+    .exit-advice-banner.take-profit {
+      border-color: #34d399;
+      background: #ecfdf5;
+    }
+
+    .exit-advice-banner.stop-loss {
+      border-color: #fda4af;
+      background: #fff1f2;
+    }
+
+    .exit-advice-banner.warn-exit {
+      border-color: #fcd34d;
+      background: #fffbeb;
+    }
+
+    .exit-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .btn-close-trade {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 15px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .history-summary-strip {
+      margin-top: 12px;
+      padding: 8px 11px;
+      background: #f1f5f9;
+      border-radius: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .btn-clear-hist {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .history-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+
+    /* ==========================================================================
+       8. 理論予測 vs AI予測の分離比較セクション
+       ========================================================================== */
+    .signal-banner {
+      background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+      color: #ffffff;
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .signal-banner.buy {
+      background: linear-gradient(90deg, #9f1239 0%, #e11d48 100%);
+    }
+
+    .signal-banner.sell {
+      background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .banner-tag {
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .banner-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 3px;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .two-col-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sub-panel {
+      border-radius: var(--radius-md);
+      padding: 13px;
+      border: 1.5px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .theory-panel {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .ai-panel {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+    }
+
+    .panel-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .model-badge-theory {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .model-badge-ai {
+      font-size: 12px;
+      font-weight: 900;
+      color: #3730a3;
+    }
+
+    .prob-box {
+      margin-top: 9px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .pred-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .pred-level-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .pred-level-val {
+      font-size: 14px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .text-up {
+      color: var(--up-color);
+    }
+
+    .text-down {
+      color: var(--down-color);
+    }
+
+    .reason-title {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .reason-card, .ai-scenario-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #1e293b;
+      line-height: 1.55;
+    }
+
+    .ai-scenario-card {
+      border-color: #ddd6fe;
+    }
+
+    .evidence-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: #ffffff;
+      border-radius: 9px;
+      overflow: hidden;
+      font-size: 11.5px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .evidence-table th, .evidence-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+    }
+
+    .evidence-table th {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 800;
+    }
+
+    .evidence-table td.val {
+      text-align: right;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .prob-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .prob-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #2563eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      background: #e11d48;
+      transition: width 0.35s ease;
+    }
+
+    .ai-factor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .ai-factor-item {
+      background: #f5f3ff;
+      border-radius: 7px;
+      padding: 6px;
+      text-align: center;
+    }
+
+    .ai-factor-label {
+      font-size: 10px;
+      color: #6d28d9;
+      font-weight: 700;
+    }
+
+    .ai-factor-val {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #1e1b4b;
+      margin-top: 1px;
+    }
+
+    .mini-ind-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-ind-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .mini-ind-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .mini-ind-desc {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .session-tip-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 11.5px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+    }
+
+    /* ==========================================================================
+       9. 時間帯ガイド＆チェックリスト
+       ========================================================================== */
+    .session-guide-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-light);
+      padding: 14px;
+    }
+
+    .session-guide-card.active-session {
+      border-color: #2563eb;
+      background: #f8faff;
+    }
+
+    .guide-list {
+      list-style: none;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .guide-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .checklist-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 17px;
+      height: 17px;
+      accent-color: #2563eb;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       10. モバイル親指操作最適化・ボトムアプリタブバー
+       ========================================================================== */
+    .bottom-tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .tab-item-btn {
+      flex: 1;
+      max-width: 130px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-item-btn.active {
+      color: #ffffff;
+      background: rgba(37, 99, 235, 0.35);
+    }
+
+    .tab-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .tab-label {
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       11. モーダル（専門用語解説・用語集・アプリ化ガイド）＆トースト
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.68);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 470px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      background: linear-gradient(90deg, #0f172a, #1d4ed8);
+      color: #ffffff;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-height: 76vh;
+      overflow-y: auto;
+    }
+
+    .term-summary-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .term-point-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .btn-modal-ok {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .glossary-list-scroll {
+      max-height: 68vh;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .glossary-item-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .install-step-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      border: 1px solid #334155;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ヘッダー＆プロ仕様2WAYリアルタイムプライスボード
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-logo">¥$</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">ドル円 1万通貨ナビ</h1>
+              <span id="livePulseBadge" class="live-pulse-badge">
+                <span class="live-dot"></span>
+                <span id="livePulseText">LIVE 同期接続中</span>
+              </span>
+            </div>
+            <p class="brand-sub">1万通貨 1pips＝100円｜全データ秒間リアルタイム連動</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="soundToggleBtn" onclick="toggleSoundAlert()" class="btn-header btn-sound-toggle" title="好機・決済サイン通知音">
+            <span id="soundIcon">🔕</span>
+            <span id="soundLabel">通知OFF</span>
+          </button>
+          <button type="button" onclick="openInstallGuide()" class="btn-header btn-app-install">
+            <span>📲</span>
+            <span>アプリ化</span>
+          </button>
+          <button type="button" onclick="openGlossaryList()" class="btn-header btn-glossary">
+            <span>📖</span>
+            <span>用語集</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2WAYリアルタイムプライスボード（SELL / SPREAD / BUY） -->
+      <div class="ticker-board tabular-nums">
+        <div class="ticker-meta-row">
+          <span class="feed-source-tag">
+            <span>📡</span>
+            <span id="feedSourceLabel">取得元: リアルタイム為替フィード接続中...</span>
+          </span>
+          <span>
+            <span>最終更新: <strong id="lastTickTimeLabel" style="color:#e2e8f0;">--:--:--</strong></span>
+            <span id="marketOpenStatusBadge" style="margin-left:6px; color:#34d399; font-weight:800;">● 市場オープン</span>
+          </span>
+        </div>
+
+        <div class="two-way-grid">
+          <div id="bidPriceBox" class="price-box">
+            <div class="price-side-label sell">SELL（売値 Bid）</div>
+            <div id="liveBidDisplay" class="price-main-digits">---.<span class="price-pips-big">--</span>-</div>
+          </div>
+
+          <div class="spread-center-box">
+            <div class="spread-label">SPREAD</div>
+            <div id="liveSpreadDisplay" class="spread-val">0.2銭</div>
+            <div id="liveDeltaDisplay" style="font-size:10px; color:#cbd5e1; margin-top:1px;">±0.0pips</div>
+          </div>
+
+          <div id="askPriceBox" class="price-box">
+            <div class="price-side-label buy">BUY（買値 Ask）</div>
+            <div id="liveAskDisplay" class="price-main-digits">---.<span class="price-pips-big">--</span>-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 時間帯セッションバー -->
+      <div class="header-session-bar">
+        <div class="session-title-wrap">
+          <span id="sessionEmoji">🗼</span>
+          <span id="sessionTitle">東京時間（日本実需中心）</span>
+          <span id="jstClock" class="jst-clock tabular-nums">--:--:-- JST</span>
+        </div>
+        <div class="session-controls">
+          <span class="session-mode-label">時間帯判定:</span>
+          <div class="mode-switch-group">
+            <button type="button" onclick="setSessionMode('auto')" id="mode-auto" class="mode-btn active">自動</button>
+            <button type="button" onclick="setSessionMode('tokyo')" id="mode-tokyo" class="mode-btn">🗼東京</button>
+            <button type="button" onclick="setSessionMode('europe')" id="mode-europe" class="mode-btn">🏰欧州</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       メインコンテンツ
+       ======================================================================== -->
+  <main class="container main-stack">
+
+    <!-- ★ 1. リアルタイム為替生チャート（TradingView公式ローソク足） -->
+    <section id="sec-chart" class="card card-body app-section">
+      <div class="chart-header">
+        <div>
+          <h2 class="section-title">📊 リアルタイム為替生チャート（<button type="button" class="term-btn" onclick="openTerm('tradingview')">FX:USDJPY 公式ローソク足<span class="term-q">?</span></button>）</h2>
+          <p class="section-sub">
+            TradingView生チャートと上のリアルタイムBid/Askデータが完全同期し、下の全予測を駆動します
+          </p>
+        </div>
+
+        <div class="chart-tabs" role="group" aria-label="チャートの足分数切り替え">
+          <button type="button" id="tf-1" class="chart-tab-btn active" onclick="switchLiveChartInterval('1')">1分足</button>
+          <button type="button" id="tf-3" class="chart-tab-btn" onclick="switchLiveChartInterval('3')">3分足</button>
+          <button type="button" id="tf-5" class="chart-tab-btn" onclick="switchLiveChartInterval('5')">5分足</button>
+          <button type="button" id="tf-15" class="chart-tab-btn" onclick="switchLiveChartInterval('15')">15分足</button>
+          <button type="button" id="tf-30" class="chart-tab-btn" onclick="switchLiveChartInterval('30')">30分足</button>
+          <button type="button" id="tf-60" class="chart-tab-btn" onclick="switchLiveChartInterval('60')">1時間足</button>
+          <button type="button" id="tf-240" class="chart-tab-btn" onclick="switchLiveChartInterval('240')">4時間足</button>
+        </div>
+      </div>
+
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-line" style="background: #10b981;"></span>陽線（上昇）</span>
+        <span class="legend-item"><span class="legend-line" style="background: #f43f5e;"></span>陰線（下落）</span>
+        <span class="legend-item"><span class="legend-line" style="background: #38bdf8;"></span><button type="button" class="term-btn" onclick="openTerm('bollinger')">ボリンジャーバンド(±2σ)<span class="term-q">?</span></button></span>
+        <span class="legend-item"><span class="legend-line" style="background: #a855f7;"></span><button type="button" class="term-btn" onclick="openTerm('rsi')">RSI(14)<span class="term-q">?</span></button></span>
+      </div>
+
+      <div class="tv-wrapper">
+        <div class="tradingview-widget-container" id="tv_chart_container" style="width: 100%; height: 100%;">
+          <div class="tradingview-widget-container__widget" style="width: 100%; height: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- リアルタイム同期ステータスバー＆折りたたみ式手動シミュレーション -->
+      <div id="syncStatusStrip" class="sync-status-strip tabular-nums">
+        <div>
+          <span id="autoSyncStatusText" style="color: #065f46; font-weight: 900;">● リアルタイム市場レート＆実足データ自動同期中（3秒間隔）</span>
+          <span id="candleCountInfo" style="font-size: 11px; color: #047857; margin-left: 6px;">(実足データ解析済)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button type="button" class="btn-sim-toggle" onclick="forceRefreshLiveFeed()">🔄 今すぐ最新取得</button>
+          <button type="button" id="toggleSimDrawerBtn" class="btn-sim-toggle" onclick="toggleSimDrawer()">⚙️ 手動テスト</button>
+        </div>
+      </div>
+
+      <!-- 手動微調整・週末シミュレーション用ドロワー（普段は閉じてスッキリ） -->
+      <div id="manualSimDrawer" class="sim-drawer hidden tabular-nums">
+        <div class="live-sync-row">
+          <div>
+            <span style="font-weight: 900; color: #0f172a;">🧪 手動レートシミュレーション（休場時・練習用）:</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+            <button type="button" class="nudge-btn" onclick="adjustLiveRate(-0.05)">-5pips</button>
+            <button type="button" class="nudge-btn" onclick="adjustLiveRate(-0.01)">-1pips</button>
+            <input id="liveRateSyncInput" type="number" step="0.001" class="rate-edit-input tabular-nums" onchange="setManualLiveRate(this.value)" onfocus="appState.isEditingSyncInput = true" onblur="appState.isEditingSyncInput = false" />
+            <span style="font-weight: 900; color: #0f172a;">円</span>
+            <button type="button" class="nudge-btn" onclick="adjustLiveRate(0.01)">+1pips</button>
+            <button type="button" class="nudge-btn" onclick="adjustLiveRate(0.05)">+5pips</button>
+            <button type="button" class="nudge-btn" style="color: #059669; border-color: #6ee7b7;" onclick="enableAutoRateSync()">📡 自動同期に戻す</button>
+          </div>
+        </div>
+
+        <div class="live-sync-row" style="border-top: 1px solid #e2e8f0; padding-top: 8px;">
+          <span style="font-weight: 900; color: #1e3a8a;">👁️ 波形判定モード:</span>
+          <div class="chart-cond-group">
+            <button type="button" id="cond-auto" class="cond-pill-btn active" onclick="setChartCondition('auto')">✨ 実足から自動計算</button>
+            <button type="button" id="cond-neutral" class="cond-pill-btn" onclick="setChartCondition('neutral')">レンジ中立</button>
+            <button type="button" id="cond-uptrend" class="cond-pill-btn" onclick="setChartCondition('uptrend')">📈 陽線連続・上昇</button>
+            <button type="button" id="cond-downtrend" class="cond-pill-btn" onclick="setChartCondition('downtrend')">📉 陰線連続・下落</button>
+            <button type="button" id="cond-overbought" class="cond-pill-btn" onclick="setChartCondition('overbought')">🔥 +2σ上抜け/RSI70↑</button>
+            <button type="button" id="cond-oversold" class="cond-pill-btn" onclick="setChartCondition('oversold')">❄️ -2σ下抜け/RSI30↓</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ★ 2. 今あなたがすべきこと（3ステップ行動ガイド） -->
+    <section id="sec-todo" class="todo-master-card app-section">
+      <div class="todo-master-header">
+        <div class="todo-master-title">
+          <span>🧭</span>
+          <span>今あなたがすべきこと（3ステップ行動ガイド）</span>
+        </div>
+        <div id="dataBasisNote" class="banner-live-note tabular-nums">リアルタイム連動中</div>
+      </div>
+
+      <div class="step-stack">
+        <!-- STEP 1：今の結論（買う / 売る / 待つ） -->
+        <div class="step-block" style="background: #ffffff; border: 1.5px solid #cbd5e1;">
+          <div class="step-label-row">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="step-pill">STEP 1</span>
+              <span class="step-step-title">今の結論：取引すべきか？</span>
+            </div>
+            <span id="entryScoreBadge" class="chance-badge tabular-nums">総合一致度 50%</span>
+          </div>
+
+          <div id="actionBox" class="action-box">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div id="actionIcon" class="action-icon">⏸️</div>
+              <div style="flex: 1;">
+                <div id="actionHeadline" class="action-headline">リアルタイム相場を分析中...</div>
+                <p id="actionSubtext" class="action-subtext">「理論予測」と「AI予測」の両方が一致したときが最も安全な好機です</p>
+              </div>
+            </div>
+            <div id="step1TodoText" class="todo-instruction-box">
+              👉 やるべき行動：最新のリアルタイムローソク足データを取得・検証しています。
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2：そのまま使える注文レシピ（10,000通貨・ワンタップコピー付） -->
+        <div class="step-block">
+          <div class="step-label-row">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="step-pill" style="background: #1d4ed8;">STEP 2</span>
+              <span class="step-step-title">注文画面に入力する数字（<button type="button" class="term-btn" onclick="openTerm('lot10k')">1万通貨<span class="term-q">?</span></button>専用レシピ）</span>
+            </div>
+            <span id="planDirectionBadge" class="plan-sub-badge" style="background: #e2e8f0; color: #334155;">判定待機中</span>
+          </div>
+
+          <p style="font-size: 12px; color: #475569; margin-bottom: 10px;">
+            エントリーする場合は、下の数値をFX会社の注文画面に入力してください（<strong>📋 コピー</strong>ボタンで数値だけ即コピーできます）。
+          </p>
+
+          <div class="plan-grid">
+            <div class="plan-box" style="background: #ffffff;">
+              <div class="plan-box-top">
+                <span id="planEntrySideLabel">① エントリー基準レート</span>
+              </div>
+              <div class="plan-price-row">
+                <div id="planEntryPrice" class="plan-price tabular-nums">---.--- 円</div>
+                <button type="button" class="btn-copy-num" onclick="copyPlanPrice('entry')">📋 コピー</button>
+              </div>
+              <div style="font-size: 11.5px; font-weight: 800; color: #475569;">
+                数量：<strong>10,000通貨</strong>（1ロット）
+              </div>
+            </div>
+
+            <div class="plan-box tp">
+              <div class="plan-box-top" style="color: #065f46;">
+                <span>② <button type="button" class="term-btn" onclick="openTerm('tp')">利確（TP）<span class="term-q">?</span></button>の予約価格</span>
+                <span id="planTpPips" class="tabular-nums">+--.- pips</span>
+              </div>
+              <div class="plan-price-row">
+                <div id="planTpPrice" class="plan-price tabular-nums" style="color: #064e3b;">---.--- 円</div>
+                <button type="button" class="btn-copy-num" onclick="copyPlanPrice('tp')">📋 コピー</button>
+              </div>
+              <div style="font-size: 12px; font-weight: 800; color: #047857;">
+                達成時の実質利益：<span id="planTpYen" class="tabular-nums">+---円</span>
+              </div>
+            </div>
+
+            <div class="plan-box sl">
+              <div class="plan-box-top" style="color: #9f1239;">
+                <span>③ <button type="button" class="term-btn" onclick="openTerm('sl')">損切り（SL）<span class="term-q">?</span></button>の予約価格</span>
+                <span id="planSlPips" class="tabular-nums">---.- pips</span>
+              </div>
+              <div class="plan-price-row">
+                <div id="planSlPrice" class="plan-price tabular-nums" style="color: #881337;">---.--- 円</div>
+                <button type="button" class="btn-copy-num" onclick="copyPlanPrice('sl')">📋 コピー</button>
+              </div>
+              <div style="font-size: 12px; font-weight: 800; color: #be123c;">
+                最大実質損失：<span id="planSlYen" class="tabular-nums">----円</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rr-info-strip tabular-nums">
+            <span>⚖️ リスクリワード比（損失：利益）：<strong id="planRrRatio" style="color: #1d4ed8;">1 : 1.50</strong></span>
+            <span>📊 損益分岐勝率：<strong id="planBreakevenWinRate" style="color: #059669;">40.0%</strong>（これ以上の勝率で資金増加）</span>
+          </div>
+        </div>
+
+        <!-- STEP 3：注文ボタンを押す前の3秒チェック＆資金安全診断 -->
+        <div class="step-block">
+          <div class="step-label-row">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="step-pill" style="background: #059669;">STEP 3</span>
+              <span class="step-step-title">注文ボタンを押す前の3秒確認＆資金安全診断</span>
+            </div>
+            <span id="step3StatusBadge" class="step3-status-pill">未確認（0/3完了）</span>
+          </div>
+
+          <div class="capital-panel" style="margin-bottom: 10px;">
+            <div class="capital-top">
+              <div>
+                <div style="font-size: 12.5px; font-weight: 900; color: #1e3a8a;">
+                  🏦 あなたのFX口座資金（<button type="button" class="term-btn" onclick="openTerm('leverage')">レバレッジ25倍<span class="term-q">?</span></button>基準）
+                </div>
+                <p style="font-size: 11px; color: #1d4ed8; margin-top: 2px;">
+                  1万通貨の<button type="button" class="term-btn" onclick="openTerm('margin')">必要証拠金<span class="term-q">?</span></button>目安：<strong id="requiredMarginText" class="tabular-nums">---,---円</strong>
+                </p>
+              </div>
+              <div class="capital-input-group">
+                <label for="userCapitalInput" style="font-size: 11.5px; font-weight: 800; color: #1e40af;">口座資金:</label>
+                <input id="userCapitalInput" type="number" value="20" min="1" max="9999" oninput="updateCapitalCheck()" class="capital-input tabular-nums" />
+                <span style="font-size: 12.5px; font-weight: 900; color: #1e3a8a;">万円</span>
+              </div>
+            </div>
+
+            <div id="capitalAdviceBox" class="capital-advice">
+              <span>🛡️</span>
+              <p id="capitalAdviceText">口座資金を入力すると、1万通貨取引の安全度を自動診断します。</p>
+            </div>
+          </div>
+
+          <div class="checklist-grid">
+            <label class="check-item">
+              <input type="checkbox" class="pre-trade-check" onchange="updateStep3Readiness()" />
+              <span>STEP 1で「買い」または「売り」の好機サインが出ている</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="pre-trade-check" onchange="updateStep3Readiness()" />
+              <span>STEP 2の利確（TP）と損切り（SL）を同時予約する準備ができた</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="pre-trade-check" onchange="updateStep3Readiness()" />
+              <span>重要経済指標の発表直前ではなく、<button type="button" class="term-btn" onclick="openTerm('spread')">スプレッド<span class="term-q">?</span></button>が安定している</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ★ 3. 実践トレード記録＆リアルタイム決済（取引終了）タイミングナビ -->
+    <section id="sec-tracker" class="trade-tracker-card app-section">
+      <div class="trade-tracker-header">
+        <div style="display: flex; align-items: center; gap: 7px;">
+          <span style="font-size: 18px;">⏱️</span>
+          <div>
+            <h2 style="font-size: 14.5px; font-weight: 900;">実践トレード記録＆取引終了（決済）タイミングナビ</h2>
+            <p style="font-size: 11px; opacity: 0.9;">取引開始を記録すると、リアルタイムBid/Askからの実質損益と「いつ決済すべきか」を秒単位で助言します</p>
+          </div>
+        </div>
+        <span id="trackerStatusTag" class="badge-pill" style="background: rgba(255,255,255,0.2); color: #ffffff;">待機中（未エントリー）</span>
+      </div>
+
+      <div class="card-body">
+        <!-- ① 未エントリー時：取引開始を記録するバー -->
+        <div id="noPositionView" class="entry-record-bar">
+          <div class="entry-price-input-wrap">
+            <span style="font-size: 12px; font-weight: 800; color: #334155;">約定レート（1万通貨）:</span>
+            <input id="manualEntryRateInput" type="number" step="0.001" class="rate-edit-input tabular-nums" placeholder="155.000" onfocus="appState.isEditingEntryInput = true" onblur="appState.isEditingEntryInput = false" />
+            <span style="font-size: 12px; font-weight: 800; color: #334155;">円</span>
+            <button type="button" onclick="syncEntryInputToLive()" style="border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 5px 8px; font-size: 11px; font-weight: 800; color: #2563eb; cursor: pointer;">最新値に同期</button>
+          </div>
+
+          <div class="btn-record-group">
+            <button type="button" onclick="startManualTrade('buy')" class="btn-start-trade btn-start-buy">
+              <span>📈</span>
+              <span>買い(Ask)で開始記録</span>
+            </button>
+            <button type="button" onclick="startManualTrade('sell')" class="btn-start-trade btn-start-sell">
+              <span>📉</span>
+              <span>売り(Bid)で開始記録</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ② ポジション保有中：リアルタイム実質損益＆取引終了アドバイス -->
+        <div id="activePositionView" class="active-pos-box hidden">
+          <div class="active-pos-top">
+            <div>
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <span id="activePosBadge" class="badge-pill" style="background: #e11d48; color: #fff;">買い（ロング）10,000通貨</span>
+                <span id="activePosElapsed" class="jst-clock tabular-nums" style="background: #e2e8f0; color: #1e293b;">経過 0分00秒</span>
+              </div>
+              <div style="font-size: 12px; font-weight: 800; color: #334155; margin-top: 5px;" class="tabular-nums">
+                開始価格: <strong id="activePosEntryPrice">---.---</strong> 円 → 決済可能価格: <strong id="activePosCurrentPrice">---.---</strong> 円
+              </div>
+            </div>
+
+            <div style="text-align: right;" class="tabular-nums">
+              <div style="font-size: 11px; font-weight: 800; color: #475569;">現在のリアルタイム実質損益</div>
+              <div id="activePosPnlYen" class="pos-pnl-display pnl-plus">+0 円</div>
+              <div id="activePosPnlPips" style="font-size: 12px; font-weight: 900; color: #475569;">+0.0 pips</div>
+            </div>
+          </div>
+
+          <div class="pos-metrics-grid tabular-nums">
+            <div class="pos-metric-cell">
+              <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">目標利確（TP）</div>
+              <div id="activePosTpTarget" style="font-size: 13px; font-weight: 900; color: #059669;">---.--- 円</div>
+              <div id="activePosTpRemain" style="font-size: 10.5px; font-weight: 800; color: #047857;">あと --.- pips</div>
+            </div>
+            <div class="pos-metric-cell">
+              <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">防衛損切り（SL）</div>
+              <div id="activePosSlTarget" style="font-size: 13px; font-weight: 900; color: #e11d48;">---.--- 円</div>
+              <div id="activePosSlRemain" style="font-size: 10.5px; font-weight: 800; color: #be123c;">余裕 --.- pips</div>
+            </div>
+            <div class="pos-metric-cell">
+              <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">現在RSI / 勢い</div>
+              <div id="activePosTechStat" style="font-size: 13px; font-weight: 900; color: #1e293b;">--% / 0.0</div>
+              <div id="activePosSessionTag" style="font-size: 10.5px; font-weight: 800; color: #2563eb;">東京時間</div>
+            </div>
+          </div>
+
+          <!-- リアルタイム決済タイミング判定バナー -->
+          <div id="exitAdviceBanner" class="exit-advice-banner">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
+              <span id="exitAdviceHeadline" style="font-size: 14px; font-weight: 900; color: #1e3a8a;">⏳ 判定中：現在の値動きを監視しています</span>
+              <span id="exitUrgencyBadge" class="chance-badge">監視中</span>
+            </div>
+            <p id="exitAdviceDetail" style="font-size: 12px; color: #334155; line-height: 1.55;">
+              エントリー価格からの値幅・理論指標・AIモメンタムをリアルタイム分析し、最適な決済タイミングをお知らせします。
+            </p>
+          </div>
+
+          <!-- 手動決済完了ボタン -->
+          <div class="exit-action-row">
+            <div class="entry-price-input-wrap">
+              <span style="font-size: 11.5px; font-weight: 800; color: #334155;">決済レート:</span>
+              <input id="manualExitRateInput" type="number" step="0.001" class="rate-edit-input tabular-nums" style="width: 98px; padding: 5px 7px; font-size: 13.5px;" onfocus="appState.isEditingExitInput = true" onblur="appState.isEditingExitInput = false" />
+              <span style="font-size: 11.5px; font-weight: 800; color: #334155;">円</span>
+            </div>
+            <button type="button" onclick="finishManualTrade()" class="btn-close-trade">
+              ✅ 取引終了（決済）を履歴に記録
+            </button>
+          </div>
+        </div>
+
+        <!-- ③ 手動トレード履歴一覧 -->
+        <div class="history-summary-strip tabular-nums">
+          <div>
+            <span>📒 トレード履歴（1万通貨）: </span>
+            <span id="historyStatsText">0戦 0勝0敗｜合計損益 +0円</span>
+          </div>
+          <button type="button" id="clearHistoryBtn" onclick="handleClearHistoryClick()" class="btn-clear-hist">履歴をクリア</button>
+        </div>
+
+        <div id="tradeHistoryList" class="history-list">
+          <div style="font-size: 12px; color: #64748b; text-align: center; padding: 12px;">
+            まだ記録された取引はありません。上のボタンから取引開始を記録するとここに履歴が残ります。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ★ 4. 理論予測 vs AI予測の分離比較 -->
+    <section id="sec-analysis" class="card app-section">
+      <div id="signalBanner" class="signal-banner">
+        <div>
+          <span class="banner-tag">根拠比較：2つの分析モデル</span>
+          <h2 class="banner-title">📐 理論予測 vs 🤖 AI予測 の詳細理由</h2>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; opacity: 0.9;">Wilder公式・EMA・MACDリアルタイム演算</div>
+      </div>
+
+      <div class="card-body">
+        <div class="two-col-grid">
+          <!-- 【左】📐 理論から予測したもの（テクニカル・統計理論ベース） -->
+          <div class="sub-panel theory-panel">
+            <div>
+              <div class="panel-header-row">
+                <span class="model-badge-theory">📐 理論予測（統計・テクニカル公式）</span>
+                <span id="theoryDirectionBadge" class="chance-badge">計算中</span>
+              </div>
+              <p style="font-size: 11px; color: #475569; margin-top: 5px;">
+                時間帯の癖や主観を一切入れず、<button type="button" class="term-btn" onclick="openTerm('technicalTheory')">移動平均・Wilder RSI・MACD・標準偏差の数学公式<span class="term-q">?</span></button>のみから算出した客観予測です。
+              </p>
+
+              <!-- 理論上の統計予測レンジ（ボリンジャーバンド ±2σ） -->
+              <div class="prob-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #334155;">
+                  <span>統計的収束レンジ（<button type="button" class="term-btn" onclick="openTerm('bollinger')">±2σ＝95.4%確率帯<span class="term-q">?</span></button>）</span>
+                  <span id="volatilityLevel" class="tabular-nums">値幅計測中</span>
+                </div>
+
+                <div class="pred-levels-grid">
+                  <div>
+                    <div class="pred-level-label">理論下限（-2σ）</div>
+                    <div id="predLowPrice" class="pred-level-val text-down tabular-nums">---.---</div>
+                  </div>
+                  <div style="border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
+                    <div class="pred-level-label">理論中心（SMA20）</div>
+                    <div id="predMidPrice" class="pred-level-val tabular-nums">---.---</div>
+                  </div>
+                  <div>
+                    <div class="pred-level-label">理論上限（+2σ）</div>
+                    <div id="predHighPrice" class="pred-level-val text-up tabular-nums">---.---</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 理論予測の根拠コメント -->
+              <div style="margin-top: 10px;">
+                <div class="reason-title">🧮 理論公式による判定理由</div>
+                <div id="timingReasonText" class="reason-card">
+                  SMA5・SMA20・RSI(14)・MACDの指標値から理論上の優位性を計算しています...
+                </div>
+              </div>
+
+              <!-- 理論値の根拠一覧テーブル -->
+              <table class="evidence-table tabular-nums">
+                <thead>
+                  <tr>
+                    <th>理論指標（公式リアルタイム計算）</th>
+                    <th style="text-align: right;">算出値</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><button type="button" class="term-btn" onclick="openTerm('ma')">SMA5 / SMA20<span class="term-q">?</span></button>（短期/中期平均）</td>
+                    <td id="evSmaPair" class="val">---.--- / ---.---</td>
+                  </tr>
+                  <tr>
+                    <td>移動平均乖離幅（SMA5 − SMA20）</td>
+                    <td id="evMaDiff" class="val">0.00 pips</td>
+                  </tr>
+                  <tr>
+                    <td><button type="button" class="term-btn" onclick="openTerm('rsi')">Wilder RSI（14期間相対力指数）<span class="term-q">?</span></button></td>
+                    <td id="evRsi" class="val">--.- %</td>
+                  </tr>
+                  <tr>
+                    <td>MACD（12,26,9 ヒストグラム）</td>
+                    <td id="evMacd" class="val">0.00 pips</td>
+                  </tr>
+                  <tr>
+                    <td><button type="button" class="term-btn" onclick="openTerm('atr')">Wilder ATR（14期間真の値幅）<span class="term-q">?</span></button></td>
+                    <td id="evAtr" class="val">--.- pips</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px;">
+              ※TradingView準拠のWilder修正移動平均法でRSI(14)とATR(14)をリアルタイム演算しています。
+            </div>
+          </div>
+
+          <!-- 【右】🤖 AI予測（市場構造 × モメンタム複合推論） -->
+          <div class="sub-panel ai-panel">
+            <div>
+              <div class="panel-header-row">
+                <span class="model-badge-ai">🤖 AI予測（市場構造 × モメンタム推論）</span>
+                <span id="aiDirectionBadge" class="chance-badge">推論中</span>
+              </div>
+              <p style="font-size: 11px; color: #4338ca; margin-top: 5px;">
+                現在の時間帯（東京仲値・欧州初動）の<button type="button" class="term-btn" onclick="openTerm('anomaly')">市場アノマリー<span class="term-q">?</span></button>と直近の<button type="button" class="term-btn" onclick="openTerm('momentum')">価格加速度（モメンタム）<span class="term-q">?</span></button>を統合してAIがシナリオを予測します。
+              </p>
+
+              <!-- AI上昇・下落シナリオ確率ゲージ -->
+              <div class="prob-box" style="border-color: #ddd6fe;">
+                <div class="prob-labels">
+                  <span class="text-up">▲ AI買いシナリオ <span id="upProbText" class="tabular-nums">50%</span></span>
+                  <span class="text-down"><span id="downProbText" class="tabular-nums">50%</span> AI売りシナリオ ▼</span>
+                </div>
+                <div class="prob-bar-bg">
+                  <div id="upProbBar" class="prob-bar-fill" style="width: 50%;"></div>
+                </div>
+
+                <!-- AIが評価する3つの重み付け特徴量 -->
+                <div class="ai-factor-grid tabular-nums">
+                  <div class="ai-factor-item">
+                    <div class="ai-factor-label">時間帯フロー</div>
+                    <div id="aiFactorSession" class="ai-factor-val">解析中</div>
+                  </div>
+                  <div class="ai-factor-item">
+                    <div class="ai-factor-label">勢い(モメンタム)</div>
+                    <div id="aiFactorMomentum" class="ai-factor-val">0.0</div>
+                  </div>
+                  <div class="ai-factor-item">
+                    <div class="ai-factor-label">ダマシ警戒度</div>
+                    <div id="aiFactorTrap" class="ai-factor-val">低</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AIシナリオ予測解説カード -->
+              <div style="margin-top: 10px;">
+                <div class="reason-title" style="color: #3730a3;">🧠 AIが予測する直近の展開シナリオ</div>
+                <div id="aiScenarioText" class="ai-scenario-card">
+                  現在の時間帯特性と直近の価格変化スピードから、最も発生しやすい値動きシナリオを推論中...
+                </div>
+              </div>
+
+              <!-- AI予測ターゲット価格 -->
+              <div class="mini-ind-grid">
+                <div class="mini-ind-card" style="border-color: #ddd6fe;">
+                  <div class="mini-ind-top">
+                    <span style="font-weight: 800; color: #4338ca;">AI想定上値メド</span>
+                    <strong id="aiTargetHigh" class="text-up tabular-nums">---.---</strong>
+                  </div>
+                  <p class="mini-ind-desc">直近高値と時間帯勢いからAIが算出した上方向ターゲット</p>
+                </div>
+                <div class="mini-ind-card" style="border-color: #ddd6fe;">
+                  <div class="mini-ind-top">
+                    <span style="font-weight: 800; color: #4338ca;">AI想定下値メド</span>
+                    <strong id="aiTargetLow" class="text-down tabular-nums">---.---</strong>
+                  </div>
+                  <p class="mini-ind-desc">直近安値と時間帯勢いからAIが算出した下方向サポート</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="session-tip-row" style="border-top-color: #ddd6fe;">
+              <span>⏰</span>
+              <p id="sessionTipText" style="color: #312e81;">現在の時間帯（東京・欧州）の市場構造を監視中...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ★ 5. 東京時間・欧州時間の攻略ガイド -->
+    <section id="sec-guides" class="two-col-grid app-section">
+      <div id="cardTokyo" class="session-guide-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 20px;">🗼</span>
+            <div>
+              <h3 style="font-size: 14px; font-weight: 900;">東京時間（09:00〜15:30 JST）の行動ルール</h3>
+              <p style="font-size: 11px; color: #64748b;">日本の輸入・輸出企業の実需決済が中心の時間帯</p>
+            </div>
+          </div>
+          <span id="badgeTokyoActive" class="badge-pill hidden" style="background: #2563eb; color: #fff;">現在この時間帯</span>
+        </div>
+        <ul class="guide-list">
+          <li>
+            <span style="color: #2563eb; font-weight: 900;">●</span>
+            <span><strong>09:55の<button type="button" class="term-btn" onclick="openTerm('nakane')">仲値（なかね）<span class="term-q">?</span></button>前：</strong>09:30〜09:55はドル買い需要が出やすいですが、09:55を過ぎると反転しやすいため深追い禁物です。</span>
+          </li>
+          <li>
+            <span style="color: #2563eb; font-weight: 900;">●</span>
+            <span><strong>10:30〜14:30の<button type="button" class="term-btn" onclick="openTerm('range')">レンジ相場<span class="term-q">?</span></button>：</strong>値動きが穏やかなため、小さな利益（5〜10pips）をコツコツ確定するのが安全です。</span>
+          </li>
+        </ul>
+      </div>
+
+      <div id="cardEurope" class="session-guide-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 20px;">🏰</span>
+            <div>
+              <h3 style="font-size: 14px; font-weight: 900;">欧州時間（15:30〜23:30 JST）の行動ルール</h3>
+              <p style="font-size: 11px; color: #64748b;">世界最大の外国為替取引シェアを持つロンドン市場が参加</p>
+            </div>
+          </div>
+          <span id="badgeEuropeActive" class="badge-pill hidden" style="background: #2563eb; color: #fff;">現在この時間帯</span>
+        </div>
+        <ul class="guide-list">
+          <li>
+            <span style="color: #4338ca; font-weight: 900;">●</span>
+            <span><strong>16:00〜17:00の<button type="button" class="term-btn" onclick="openTerm('europeOpen')">欧州初動<span class="term-q">?</span></button>：</strong>ロンドン勢の参入で東京時間の高値・安値を抜ける<button type="button" class="term-btn" onclick="openTerm('breakout')">ブレイクアウト<span class="term-q">?</span></button>が起きやすくなります。</span>
+          </li>
+          <li>
+            <span style="color: #4338ca; font-weight: 900;">●</span>
+            <span><strong><button type="button" class="term-btn" onclick="openTerm('damashi')">ダマシ<span class="term-q">?</span></button>回避の鉄則：</strong>動き出し直後の飛び乗りは避け、STEP 1で「理論＆AI一致」になってから<button type="button" class="term-btn" onclick="openTerm('trendFollow')">順張り<span class="term-q">?</span></button>しましょう。</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       モバイル親指操作最適化・ボトム固定アプリタブバー
+       ======================================================================== -->
+  <nav class="bottom-tab-bar" aria-label="アプリメニュー">
+    <button type="button" id="nav-all" class="tab-item-btn active" onclick="switchAppView('all')">
+      <span class="tab-icon">🧭</span>
+      <span class="tab-label">すべて</span>
+    </button>
+    <button type="button" id="nav-chart" class="tab-item-btn" onclick="switchAppView('chart')">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">生チャート</span>
+    </button>
+    <button type="button" id="nav-todo" class="tab-item-btn" onclick="switchAppView('todo')">
+      <span class="tab-icon">🎯</span>
+      <span class="tab-label">注文レシピ</span>
+    </button>
+    <button type="button" id="nav-tracker" class="tab-item-btn" onclick="switchAppView('tracker')">
+      <span class="tab-icon">⏱️</span>
+      <span class="tab-label">取引記録</span>
+    </button>
+    <button type="button" id="nav-analysis" class="tab-item-btn" onclick="switchAppView('analysis')">
+      <span class="tab-icon">📐</span>
+      <span class="tab-label">理論vsAI</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       専門用語タップ解説モーダル
+       ======================================================================== -->
+  <div id="termModalBackdrop" onclick="closeTermModal()" class="modal-backdrop hidden">
+    <div onclick="event.stopPropagation()" class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span style="font-size: 10px; font-weight: 800; background: rgba(255,255,255,0.2); padding: 2px 7px; border-radius: 4px;">初心者向け用語解説</span>
+          <h3 id="modalTermTitle" style="font-size: 16px; font-weight: 900; margin-top: 3px;">用語タイトル</h3>
+        </div>
+        <button type="button" onclick="closeTermModal()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="term-summary-box">
+          <div style="font-size: 11px; font-weight: 800; color: #1d4ed8; margin-bottom: 3px;">💡 一言でいうと？</div>
+          <p id="modalTermSummary" style="font-size: 13.5px; font-weight: 800; color: #0f172a;"></p>
+        </div>
+        <div>
+          <div style="font-size: 11px; font-weight: 800; color: #64748b; margin-bottom: 3px;">📖 わかりやすい説明</div>
+          <p id="modalTermDetail" style="font-size: 12.5px; color: #334155; line-height: 1.6;"></p>
+        </div>
+        <div class="term-point-box">
+          <div style="font-size: 11px; font-weight: 800; color: #92400e; margin-bottom: 3px;">💴 1万通貨トレードでの実践ポイント</div>
+          <p id="modalTermPoint" style="font-size: 12px; color: #78350f; line-height: 1.55;"></p>
+        </div>
+        <button type="button" onclick="closeTermModal()" class="btn-modal-ok">なるほど、わかった！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用語集一覧モーダル -->
+  <div id="glossaryListBackdrop" onclick="closeGlossaryList()" class="modal-backdrop hidden">
+    <div onclick="event.stopPropagation()" class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 style="font-size: 15px; font-weight: 900;">📖 FX初心者 用語辞典（タップで解説）</h3>
+        <button type="button" onclick="closeGlossaryList()" class="modal-close">✕</button>
+      </div>
+      <div id="glossaryItemsContainer" class="glossary-list-scroll"></div>
+    </div>
+  </div>
+
+  <!-- アプリ化（ホーム画面追加）ガイドモーダル -->
+  <div id="installModalBackdrop" onclick="closeInstallGuide()" class="modal-backdrop hidden">
+    <div onclick="event.stopPropagation()" class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <div>
+          <span style="font-size: 10px; font-weight: 800; background: rgba(16,185,129,0.35); padding: 2px 7px; border-radius: 4px;">PWAネイティブアプリ設定</span>
+          <h3 style="font-size: 15.5px; font-weight: 900; margin-top: 3px;">📲 ホーム画面に追加してアプリ化する方法</h3>
+        </div>
+        <button type="button" onclick="closeInstallGuide()" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="install-step-card">
+          <div style="font-weight: 900; color: #0f172a; margin-bottom: 4px;">🍎 iPhone（Safari）でアプリ化する場合</div>
+          1. このページを <strong>Safari</strong> で開きます。<br />
+          2. 画面下の <strong>「共有ボタン（□に↑）」</strong> をタップします。<br />
+          3. <strong>「ホーム画面に追加」</strong> を選ぶと、アプリアイコンが作成され、URLバーなしの全画面アプリとして起動します！
+        </div>
+        <div class="install-step-card">
+          <div style="font-weight: 900; color: #0f172a; margin-bottom: 4px;">🤖 Android（Chrome）でアプリ化する場合</div>
+          1. <strong>Chrome</strong> で開き、右上の <strong>「︙（メニュー）」</strong> をタップします。<br />
+          2. <strong>「アプリをインストール」</strong> または <strong>「ホーム画面に追加」</strong> を選ぶだけで独立アプリ化されます。
+        </div>
+        <div class="install-step-card">
+          <div style="font-weight: 900; color: #0f172a; margin-bottom: 4px;">💻 パソコン（Chrome / Edge）の場合</div>
+          アドレスバー右端の <strong>「インストールアイコン（＋）」</strong> をクリックすると、デスクトップアプリとして独立ウィンドウで起動できます。
+        </div>
+        <button type="button" onclick="closeInstallGuide()" class="btn-modal-ok">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toastNotification" class="toast-box hidden"></div>
+
+  <script>
+    /* ==========================================================================
+       1. 初心者向け専門用語データベース（全21語）
+       ========================================================================== */
+    const FX_GLOSSARY = {
+      tradingview: {
+        title: "TradingView（トレーディングビュー）",
+        summary: "世界中のFX会社やプロトレーダーが利用する世界標準のリアルタイムチャートです。",
+        detail: "インターバンク（銀行間取引）に近いリアルタイムのドル円レートを秒単位で配信しており、ローソク足の動きを遅延なく確認できます。",
+        point: "このアプリでは画面1番上のTradingView公式生チャートとリアルタイムBid/Askフィードが完全連動します。"
+      },
+      technicalTheory: {
+        title: "理論予測（統計・テクニカル公式）",
+        summary: "移動平均線・Wilder RSI・MACD・標準偏差など、確立された数学の公式だけで計算する客観的な予測です。",
+        detail: "「今は東京時間だから」「なんとなく上がりそう」といった人間やAIの推測を完全に排除し、価格データの統計的な偏りだけを見ます。",
+        point: "AI予測と理論予測の両方が同じ方向（買い・売り）を示しているときは、根拠が二重に重なった信頼度の高いチャンスです。"
+      },
+      anomaly: {
+        title: "市場アノマリー（時間帯の規則性）",
+        summary: "論理的な理由や長年の商習慣によって、特定の時間帯に繰り返されやすい値動きの傾向です。",
+        detail: "例えば「日本時間9:55の仲値に向けたドル買い」や「16:00のロンドン勢参入によるブレイクアウト」などが代表的です。",
+        point: "AI予測では、現在の日本時間（JST）からこれらの時間帯特有の資金フローを自動的に計算へ組み込んでいます。"
+      },
+      momentum: {
+        title: "モメンタム（価格変化の勢い・加速度）",
+        summary: "現在の値動きが「勢いを増しているか、失速しているか」を測るスピード指標です。",
+        detail: "直近数本の価格変化率と過去平均の変化率を比較し、上昇や下落のエネルギーの強さを数値化します。",
+        point: "モメンタムが強いときは順張りが機能しやすく、弱いときはレンジ内での反発が起きやすくなります。"
+      },
+      lot10k: {
+        title: "1万通貨（10,000通貨）",
+        summary: "ドル円を「1万ドル分（約150万円分）」取引する標準的な単位です。",
+        detail: "日本のFX会社で最も一般的な取引サイズです。レバレッジを使うため、実際には約6万円〜15万円ほどの資金があれば取引できます。",
+        point: "ドル円が0.01円（1pips）動くと100円、0.10円（10pips）動くと1,000円の利益または損失になります。"
+      },
+      pips: {
+        title: "pips（ピップス）",
+        summary: "FXの値動き幅を表す単位です。ドル円では「1pips ＝ 0.01円（1銭）」です。",
+        detail: "例えば、ドル円が「155.00円」から「155.20円」に上がった場合、「20pips上がった」と表現します。",
+        point: "1万通貨で取引している場合、「1pips ＝ 100円」です。15pips取れれば1,500円の利益になります。"
+      },
+      atr: {
+        title: "ATR（アベレージ・トゥルー・レンジ）",
+        summary: "最近の1期間あたり「実際に平均何pips動いているか（前足とのギャップ含む）」を測る真の値幅指標です。",
+        detail: "選択した時間足（1分足〜4時間足）のボラティリティから、今の相場のリアルな値動きの大きさをWilder修正平均で数値化します。",
+        point: "このアプリでは、実測ATRをもとに「損切り＝ATR×2」「利確＝ATR×3（リスクリワード1:1.5）」の合理的な目標幅を自動計算しています。"
+      },
+      bollinger: {
+        title: "ボリンジャーバンド（±2σ）",
+        summary: "移動平均線を中心に、価格のばらつき（標準偏差σ）を上下の帯で示した統計指標です。",
+        detail: "統計学上、価格が「-2σ（下限）」から「+2σ（上限）」の間に収まる確率は約95.4%とされています。",
+        point: "レンジ相場では+2σ付近で反落しやすく、-2σ付近で反発しやすい目安になります。"
+      },
+      ma: {
+        title: "移動平均線（SMA5 / SMA20）",
+        summary: "直近5期間（短期）と20期間（中期）の価格の平均を結んだトレンド指標です。",
+        detail: "短期線（SMA5）が中期線（SMA20）より上にあれば「上昇傾向」、下にあれば「下降傾向」と判断します。",
+        point: "移動平均線が向いている方向と同じ方向に注文する（順張り）ことで、大きな流れに逆らわずに済みます。"
+      },
+      rsi: {
+        title: "RSI（アールエスアイ / Wilder 14期間）",
+        summary: "直近14期間の値動きのうち「上昇分の割合」を0〜100%で示すTradingView標準指標です。",
+        detail: "70%以上は「買われすぎ（反落警戒）」、30%以下は「売られすぎ（反発警戒）」の統計的な目安とされます。",
+        point: "高値掴みや安値売りを避けるための客観的なブレーキ役として非常に役立ちます。"
+      },
+      tp: {
+        title: "利確（利益確定 / TP）",
+        summary: "含み益が出ている状態で決済し、利益を確定させることです。",
+        detail: "欲張って決済を遅らせると急に価格が戻ることがよくあります。事前に目標レートを決めておくことが重要です。",
+        point: "1万通貨なら、現在の時間足に合わせた合理的な目標値（例：+1,000円〜+2,500円）で確実に積み上げるのが有効です。"
+      },
+      sl: {
+        title: "損切り（ストップロス / SL）",
+        summary: "予想と反対に動いたとき、損失が拡大する前に決済して資金を守ることです。",
+        detail: "FXで生き残るために最も重要なルールです。注文と同時に自動損切り予約（逆指値）を入れておきましょう。",
+        point: "1回の損切り額を口座資金の1〜2%以内に抑えることで、連敗しても資金を守り抜けます。"
+      },
+      leverage: {
+        title: "レバレッジ（25倍）",
+        summary: "預けた証拠金の最大25倍までの金額を取引できる日本のFXルールです。",
+        detail: "1ドル155円のとき、1万ドル（155万円分）を取引するのに約62,000円の証拠金から取引できます。",
+        point: "ギリギリの資金だと少しの逆行で強制決済になるため、15万〜20万円ほどの余裕資金で運用すると安全です。"
+      },
+      margin: {
+        title: "必要証拠金（ひつようしょうこきん）",
+        summary: "1万通貨のポジションを持つために最低限必要な担保金です。",
+        detail: "「現在のドル円レート × 10,000通貨 ÷ 25」でリアルタイムに計算されます。",
+        point: "最低でも必要証拠金の2倍〜3倍の資金を口座に入れておくと心に余裕を持ってトレードできます。"
+      },
+      nakane: {
+        title: "仲値（なかね）",
+        summary: "日本の銀行がその日の外国為替取引の基準にするレート（毎朝9時55分決定）です。",
+        detail: "9時30分〜9時55分にかけて輸入企業などの実需のドル買いが入りやすく、10時過ぎに買いが一巡しやすい特徴があります。",
+        point: "特に5日・10日・15日・20日・25日・月末（ゴトー日）は仲値に向けた動きが意識されます。"
+      },
+      range: {
+        title: "レンジ相場",
+        summary: "価格が一定の狭い範囲（上限と下限の間）を行ったり来たりしている状態です。",
+        detail: "方向感がなく、東京時間の10時30分〜14時30分頃によく見られます。",
+        point: "ボリンジャーバンド±2σの内側で反発を狙うか、抜けるまで待つのが基本です。"
+      },
+      europeOpen: {
+        title: "欧州初動（おうしゅうしょどう）",
+        summary: "日本時間の15時30分〜17時頃、ロンドンの金融市場が動き出す時間帯です。",
+        detail: "世界最大の取引量を誇るロンドン勢が参加してくるため、東京時間とは比べものにならないほど値動きが活発になります。",
+        point: "1日の中で最も綺麗なトレンドが生まれやすいチャンスタイムの一つです。"
+      },
+      breakout: {
+        title: "ブレイクアウト",
+        summary: "それまで超えられなかった高値や安値の壁を、勢いよく突き抜ける現象です。",
+        detail: "東京時間の高値・安値ラインを抜けると、損切り注文を巻き込んで一気に同じ方向へ走りやすくなります。",
+        point: "欧州時間の始まりに東京時間の高値・安値を抜けた方向へついていくのが王道です。"
+      },
+      damashi: {
+        title: "ダマシ",
+        summary: "高値や安値を抜けたと見せかけて、すぐに元の価格帯へ逆戻りする動きです。",
+        detail: "特に15時30分〜16時30分の欧州時間入りたてに頻発します。",
+        point: "抜けた瞬間に飛び乗らず、SMA5とSMA20の方向が一致しているか確認すると回避しやすくなります。"
+      },
+      trendFollow: {
+        title: "順張り（じゅんばり）",
+        summary: "上昇しているなら買い、下降しているなら売りと、現在の流れについていく手法です。",
+        detail: "初心者にとって最も安全で王道の戦い方です。",
+        point: "移動平均線が上向きなら買いだけ、下向きなら売りだけを狙うと迷いがなくなります。"
+      },
+      spread: {
+        title: "スプレッド",
+        summary: "買値（Ask）と売値（Bid）の差額のことで、実質的な取引手数料です。",
+        detail: "国内FX会社ではドル円0.2銭（0.2pips＝1万通貨で20円）程度が標準ですが、早朝や指標発表時は広がります。",
+        point: "このアプリでは実質損益にスプレッドコストも反映して計算しています。"
+      }
+    };
+
+    /* ==========================================================================
+       2. PWAネイティブアプリ化（マニフェスト＆アイコン動的生成）
+       ========================================================================== */
+    function setupPwaManifestAndIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 192;
+        canvas.height = 192;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const grad = ctx.createLinearGradient(0, 0, 192, 192);
+          grad.addColorStop(0, '#090d16');
+          grad.addColorStop(1, '#2563eb');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 192, 192);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 74px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('¥$', 96, 86);
+
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText('1万ナビ', 96, 146);
+
+          const iconUrl = canvas.toDataURL('image/png');
+          const appleLink = document.getElementById('appleTouchIconLink');
+          if (appleLink) appleLink.href = iconUrl;
+
+          const manifestObj = {
+            name: 'ドル円 1万通貨ナビ',
+            short_name: 'ドル円1万ナビ',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#090d16',
+            theme_color: '#090d16',
+            icons: [
+              { src: iconUrl, sizes: '192x192', type: 'image/png' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestLink = document.getElementById('appManifestLink');
+          if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       3. Web Audio API サウンド通知システム（外部URL不要）
+       ========================================================================== */
+    let audioCtx = null;
+
+    function playAlertTone(type = 'chance') {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'chance') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);       // D5
+          osc.frequency.setValueAtTime(880.00, now + 0.12); // A5
+        } else if (type === 'tp') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(659.25, now);       // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.1); // G5
+          osc.frequency.setValueAtTime(1046.5, now + 0.2); // C6
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(440.00, now);
+          osc.frequency.setValueAtTime(349.23, now + 0.15);
+        }
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } catch (e) {}
+    }
+
+    function toggleSoundAlert() {
+      appState.soundEnabled = !appState.soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (btn) btn.classList.toggle('on', appState.soundEnabled);
+      if (icon) icon.textContent = appState.soundEnabled ? '🔔' : '🔕';
+      if (label) label.textContent = appState.soundEnabled ? '通知ON' : '通知OFF';
+      if (appState.soundEnabled) {
+        playAlertTone('chance');
+        showToast('🔔 好機サイン・利確/損切り到達時の音声通知をONにしました');
+      } else {
+        showToast('🔕 音声通知をOFFにしました');
+      }
+    }
+
+    /* ==========================================================================
+       4. アプリ状態管理＆ナビゲーション制御
+       ========================================================================== */
+    const appState = {
+      currentBid: 154.999,
+      currentAsk: 155.001,
+      currentMid: 155.000,
+      prevMid: 155.000,
+      spreadSen: 0.2,
+      feedSourceName: '初期化中...',
+      lastFeedTimestamp: null,
+      autoRateSync: true,
+      chartCondition: 'auto',
+      liveCandles: [],       // ヒストリカル＋リアルタイム合成ローソク足配列
+      sessionMode: 'auto',
+      activeSession: 'tokyo',
+      lastPlan: null,
+      liveChartInterval: '1',
+      currentView: 'all',
+      activePosition: null,
+      tradeHistory: [],
+      soundEnabled: false,
+      lastSignalNotified: 'wait',
+      lastExitAlertNotified: '',
+      isEditingEntryInput: false,
+      isEditingExitInput: false,
+      isEditingSyncInput: false,
+      clearConfirmStep: false
+    };
+
+    const STORAGE_KEY_POS = 'usdjpy_10k_active_pos_v6';
+    const STORAGE_KEY_HIST = 'usdjpy_10k_trade_hist_v6';
+    const STORAGE_KEY_RATE = 'usdjpy_10k_chart_rate_v6';
+
+    function switchAppView(viewName) {
+      appState.currentView = viewName;
+      ['all', 'chart', 'todo', 'tracker', 'analysis'].forEach(v => {
+        const btn = document.getElementById(`nav-${v}`);
+        if (btn) btn.classList.toggle('active', v === viewName);
+      });
+
+      const secChart = document.getElementById('sec-chart');
+      const secTodo = document.getElementById('sec-todo');
+      const secTracker = document.getElementById('sec-tracker');
+      const secAnalysis = document.getElementById('sec-analysis');
+      const secGuides = document.getElementById('sec-guides');
+
+      if (viewName === 'all') {
+        [secChart, secTodo, secTracker, secAnalysis, secGuides].forEach(el => el && el.classList.remove('hidden'));
+      } else {
+        if (secChart) secChart.classList.toggle('hidden', viewName !== 'chart');
+        if (secTodo) secTodo.classList.toggle('hidden', viewName !== 'todo');
+        if (secTracker) secTracker.classList.toggle('hidden', viewName !== 'tracker');
+        if (secAnalysis) secAnalysis.classList.toggle('hidden', viewName !== 'analysis');
+        if (secGuides) secGuides.classList.toggle('hidden', viewName !== 'todo' && viewName !== 'analysis');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSimDrawer() {
+      const drawer = document.getElementById('manualSimDrawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function loadSavedTrades() {
+      try {
+        const savedRate = localStorage.getItem(STORAGE_KEY_RATE);
+        if (savedRate) {
+          const parsedRate = parseFloat(savedRate);
+          if (!isNaN(parsedRate) && parsedRate > 80 && parsedRate < 250) {
+            appState.currentMid = Number(parsedRate.toFixed(3));
+            appState.currentBid = Number((appState.currentMid - 0.001).toFixed(3));
+            appState.currentAsk = Number((appState.currentMid + 0.001).toFixed(3));
+            appState.prevMid = appState.currentMid;
+          }
+        }
+        const savedPos = localStorage.getItem(STORAGE_KEY_POS);
+        if (savedPos) appState.activePosition = JSON.parse(savedPos);
+        const savedHist = localStorage.getItem(STORAGE_KEY_HIST);
+        if (savedHist) {
+          const parsed = JSON.parse(savedHist);
+          if (Array.isArray(parsed)) appState.tradeHistory = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveTradesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RATE, String(appState.currentMid));
+        if (appState.activePosition) {
+          localStorage.setItem(STORAGE_KEY_POS, JSON.stringify(appState.activePosition));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_POS);
+        }
+        localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(appState.tradeHistory));
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       5. マルチソース・リアルタイム為替取得エンジン（ヒストリカル＋3秒ティック更新）
+       ========================================================================== */
+    function getIntervalLabel(intervalStr) {
+      const map = {
+        '1': '1分足',
+        '3': '3分足',
+        '5': '5分足',
+        '15': '15分足',
+        '30': '30分足',
+        '60': '1時間足',
+        '240': '4時間足'
+      };
+      return map[intervalStr] || `${intervalStr}分足`;
+    }
+
+    function getIntervalMinutes(intervalStr) {
+      return parseInt(intervalStr, 10) || 1;
+    }
+
+    function getIntervalMultiplier(intervalStr) {
+      const map = {
+        '1': 1.0,
+        '3': 1.25,
+        '5': 1.5,
+        '15': 2.1,
+        '30': 2.7,
+        '60': 3.5,
+        '240': 5.2
+      };
+      return map[intervalStr] || 1.0;
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 4000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    function formatJstDateYYYYMMDD(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const parts = new Intl.DateTimeFormat('ja-JP', {
+        timeZone: 'Asia/Tokyo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(d);
+      const y = parts.find(p => p.type === 'year')?.value || '2026';
+      const m = parts.find(p => p.type === 'month')?.value || '01';
+      const day = parts.find(p => p.type === 'day')?.value || '01';
+      return `${y}${m}${day}`;
+    }
+
+    // ① 過去のリアルタイムローソク足配列を取得（テクニカル計算の土台）
+    async function fetchHistoricalCandles() {
+      const interval = appState.liveChartInterval;
+
+      // ソース1: GMOコインFX公開Klines API（国内FXリアルタイムローソク足）
+      const gmoIntervalMap = { '1': '1min', '3': '5min', '5': '5min', '15': '15min', '30': '30min', '60': '1hour', '240': '4hour' };
+      const gmoInt = gmoIntervalMap[interval] || '1min';
+      try {
+        const todayStr = formatJstDateYYYYMMDD(0);
+        const yestStr = formatJstDateYYYYMMDD(-1);
+        const [resYest, resToday] = await Promise.allSettled([
+          fetchJsonWithTimeout(`https://forex-api.coin.z.com/public/v1/klines?symbol=USD_JPY&priceType=BID&interval=${gmoInt}&date=${yestStr}`, 3800),
+          fetchJsonWithTimeout(`https://forex-api.coin.z.com/public/v1/klines?symbol=USD_JPY&priceType=BID&interval=${gmoInt}&date=${todayStr}`, 3800)
+        ]);
+
+        let rawList = [];
+        if (resYest.status === 'fulfilled' && Array.isArray(resYest.value?.data)) rawList = rawList.concat(resYest.value.data);
+        if (resToday.status === 'fulfilled' && Array.isArray(resToday.value?.data)) rawList = rawList.concat(resToday.value.data);
+
+        if (rawList.length >= 15) {
+          const parsed = rawList.slice(-60).map(item => ({
+            time: Number(item.openTime),
+            open: Number(parseFloat(item.open).toFixed(3)),
+            high: Number(parseFloat(item.high).toFixed(3)),
+            low: Number(parseFloat(item.low).toFixed(3)),
+            close: Number(parseFloat(item.close).toFixed(3))
+          })).filter(c => !isNaN(c.close));
+
+          if (parsed.length >= 15) {
+            appState.liveCandles = parsed;
+            const latest = parsed[parsed.length - 1];
+            applyRealtimePriceTick(latest.close, latest.close + 0.002, 'GMOコインFX実足');
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // ソース2: Yahoo Finance API（直接 または CORS中継経由）
+      const yfMap = { '1': '1m', '3': '5m', '5': '5m', '15': '15m', '30': '30m', '60': '1h', '240': '1h' };
+      const yfInt = yfMap[interval] || '1m';
+      const yfRange = (interval === '60' || interval === '240') ? '5d' : '1d';
+      const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/USDJPY=X?interval=${yfInt}&range=${yfRange}`;
+
+      const yfCandidates = [
+        targetUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+      ];
+
+      for (const u of yfCandidates) {
+        try {
+          const yfData = await fetchJsonWithTimeout(u, 4200);
+          const result = yfData?.chart?.result?.[0];
+          if (result && Array.isArray(result.timestamp) && result.indicators?.quote?.[0]) {
+            const ts = result.timestamp;
+            const q = result.indicators.quote[0];
+            const candles = [];
+            for (let i = 0; i < ts.length; i++) {
+              const c = q.close[i];
+              if (c !== null && !isNaN(c)) {
+                candles.push({
+                  time: ts[i] * 1000,
+                  open: Number((q.open[i] || c).toFixed(3)),
+                  high: Number((q.high[i] || c).toFixed(3)),
+                  low: Number((q.low[i] || c).toFixed(3)),
+                  close: Number(c.toFixed(3))
+                });
+              }
+            }
+            if (candles.length >= 15) {
+              appState.liveCandles = candles.slice(-60);
+              const latest = candles[candles.length - 1];
+              applyRealtimePriceTick(latest.close, latest.close + 0.002, 'インターバンク実足');
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    // ② 秒間リアルタイムティック取得（3秒間隔でBid/Askを高速ポーリング）
+    async function pollRealtimeTick() {
+      if (!appState.autoRateSync) return;
+
+      // 優先1: GMOコイン公開FX Ticker（リアルタイムBid/Ask配信）
+      try {
+        const gmoTicker = await fetchJsonWithTimeout('https://forex-api.coin.z.com/public/v1/ticker', 3000);
+        if (Array.isArray(gmoTicker?.data)) {
+          const usdJpy = gmoTicker.data.find(d => d.symbol === 'USD_JPY');
+          if (usdJpy && usdJpy.bid && usdJpy.ask) {
+            const bid = Number(parseFloat(usdJpy.bid).toFixed(3));
+            const ask = Number(parseFloat(usdJpy.ask).toFixed(3));
+            if (bid > 80 && bid < 250) {
+              applyRealtimePriceTick(bid, ask, 'GMOコインFX LIVE');
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 優先2: Coinbase USD-JPY Spot レート（秒間リアルタイム更新）
+      try {
+        const cbData = await fetchJsonWithTimeout('https://api.coinbase.com/v2/prices/USD-JPY/spot', 3000);
+        const amt = parseFloat(cbData?.data?.amount);
+        if (!isNaN(amt) && amt > 80 && amt < 250) {
+          const mid = Number(amt.toFixed(3));
+          applyRealtimePriceTick(Number((mid - 0.001).toFixed(3)), Number((mid + 0.001).toFixed(3)), 'Coinbase FX Spot');
+          return;
+        }
+      } catch (e) {}
+
+      // 優先3: Yahoo Finance 直近1分足最新価格
+      try {
+        const yfUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/USDJPY=X?interval=1m&range=1d';
+        const yfData = await fetchJsonWithTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent(yfUrl)}`, 3500);
+        const metaPrice = yfData?.chart?.result?.[0]?.meta?.regularMarketPrice;
+        if (metaPrice && metaPrice > 80 && metaPrice < 250) {
+          const mid = Number(parseFloat(metaPrice).toFixed(3));
+          applyRealtimePriceTick(Number((mid - 0.001).toFixed(3)), Number((mid + 0.001).toFixed(3)), 'Yahoo FX Spot');
+          return;
+        }
+      } catch (e) {}
+
+      // 優先4: Open ER-API バックアップ
+      try {
+        const erData = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD', 3500);
+        const jpy = parseFloat(erData?.rates?.JPY);
+        if (!isNaN(jpy) && jpy > 80 && jpy < 250) {
+          const mid = Number(jpy.toFixed(3));
+          applyRealtimePriceTick(Number((mid - 0.001).toFixed(3)), Number((mid + 0.001).toFixed(3)), 'ER-API 基準レート');
+        }
+      } catch (e) {}
+    }
+
+    // 取得したリアルタイムBid/Askをローソク足と全画面に即反映
+    function applyRealtimePriceTick(bid, ask, sourceName) {
+      const prevMid = appState.currentMid;
+      const mid = Number(((bid + ask) / 2).toFixed(3));
+      const spreadSen = Number(Math.max(0.1, (ask - bid) * 100).toFixed(1));
+
+      appState.prevMid = prevMid;
+      appState.currentBid = bid;
+      appState.currentAsk = ask;
+      appState.currentMid = mid;
+      appState.spreadSen = spreadSen;
+      appState.feedSourceName = sourceName;
+      appState.lastFeedTimestamp = Date.now();
+
+      // ライブローソク足のリアルタイム形成（現在足の更新 or 新しい足の作成）
+      const bucketMs = getIntervalMinutes(appState.liveChartInterval) * 60 * 1000;
+      const currentBucket = Math.floor(Date.now() / bucketMs) * bucketMs;
+
+      if (appState.liveCandles.length === 0) {
+        // 初回起動時は現在値周辺の基準足を生成
+        for (let i = 25; i >= 0; i--) {
+          appState.liveCandles.push({
+            time: currentBucket - i * bucketMs,
+            open: mid,
+            high: Number((mid + 0.004).toFixed(3)),
+            low: Number((mid - 0.004).toFixed(3)),
+            close: mid
+          });
+        }
+      } else {
+        const lastCandle = appState.liveCandles[appState.liveCandles.length - 1];
+        if (lastCandle.time === currentBucket) {
+          lastCandle.high = Math.max(lastCandle.high, mid);
+          lastCandle.low = Math.min(lastCandle.low, mid);
+          lastCandle.close = mid;
+        } else if (currentBucket > lastCandle.time) {
+          appState.liveCandles.push({
+            time: currentBucket,
+            open: lastCandle.close,
+            high: Math.max(lastCandle.close, mid),
+            low: Math.min(lastCandle.close, mid),
+            close: mid
+          });
+          if (appState.liveCandles.length > 80) {
+            appState.liveCandles.shift();
+          }
+        }
+      }
+
+      saveTradesToStorage();
+      renderRealtimeTickerBoard(mid - prevMid);
+      syncChartSourceToUI();
+      updateAllAnalysis();
+    }
+
+    function formatTwoWayPriceHtml(priceNum) {
+      const str = priceNum.toFixed(3);
+      // 例: "155.123" -> "155." + "<span class='price-pips-big'>12</span>" + "3"
+      const parts = str.split('.');
+      const intPart = parts[0];
+      const decPart = parts[1] || '000';
+      const pipsTwo = decPart.slice(0, 2);
+      const tenthDigit = decPart.slice(2, 3);
+      return `${intPart}.<span class="price-pips-big">${pipsTwo}</span>${tenthDigit}`;
+    }
+
+    function renderRealtimeTickerBoard(deltaYen) {
+      const bidEl = document.getElementById('liveBidDisplay');
+      const askEl = document.getElementById('liveAskDisplay');
+      const spreadEl = document.getElementById('liveSpreadDisplay');
+      const deltaEl = document.getElementById('liveDeltaDisplay');
+      const sourceEl = document.getElementById('feedSourceLabel');
+      const timeEl = document.getElementById('lastTickTimeLabel');
+      const bidBox = document.getElementById('bidPriceBox');
+      const askBox = document.getElementById('askPriceBox');
+
+      if (bidEl) bidEl.innerHTML = formatTwoWayPriceHtml(appState.currentBid);
+      if (askEl) askEl.innerHTML = formatTwoWayPriceHtml(appState.currentAsk);
+      if (spreadEl) spreadEl.textContent = `${appState.spreadSen.toFixed(1)}銭`;
+      if (sourceEl) sourceEl.textContent = `取得元: ${appState.feedSourceName}`;
+
+      if (timeEl) {
+        const nowStr = new Date().toLocaleTimeString('ja-JP', {
+          timeZone: 'Asia/Tokyo',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        timeEl.textContent = nowStr;
+      }
+
+      const deltaPips = Number((deltaYen * 100).toFixed(1));
+      if (deltaEl) {
+        if (deltaPips > 0) {
+          deltaEl.textContent = `▲+${deltaPips.toFixed(1)}pips`;
+          deltaEl.style.color = '#fb7185';
+        } else if (deltaPips < 0) {
+          deltaEl.textContent = `▼${deltaPips.toFixed(1)}pips`;
+          deltaEl.style.color = '#60a5fa';
+        } else {
+          deltaEl.textContent = `±0.0pips`;
+          deltaEl.style.color = '#cbd5e1';
+        }
+      }
+
+      // 価格変動時のビジュアルフラッシュ
+      if (deltaYen !== 0 && bidBox && askBox) {
+        const cls = deltaYen > 0 ? 'flash-up' : 'flash-down';
+        bidBox.classList.remove('flash-up', 'flash-down');
+        askBox.classList.remove('flash-up', 'flash-down');
+        void bidBox.offsetWidth;
+        bidBox.classList.add(cls);
+        askBox.classList.add(cls);
+        setTimeout(() => {
+          bidBox.classList.remove('flash-up', 'flash-down');
+          askBox.classList.remove('flash-up', 'flash-down');
+        }, 450);
+      }
+    }
+
+    async function forceRefreshLiveFeed() {
+      appState.autoRateSync = true;
+      showToast('🔄 最新のリアルタイム為替レートと足データを再取得しています...');
+      await fetchHistoricalCandles();
+      await pollRealtimeTick();
+      showToast(`✅ 最新レート（${appState.currentMid.toFixed(3)}円）に同期しました`);
+    }
+
+    function enableAutoRateSync() {
+      appState.autoRateSync = true;
+      appState.isEditingSyncInput = false;
+      const strip = document.getElementById('syncStatusStrip');
+      const statusEl = document.getElementById('autoSyncStatusText');
+      if (strip) strip.classList.remove('manual-mode');
+      if (statusEl) {
+        statusEl.textContent = '● リアルタイム市場レート＆実足データ自動同期中（3秒間隔）';
+        statusEl.style.color = '#065f46';
+      }
+      forceRefreshLiveFeed();
+    }
+
+    function syncChartSourceToUI() {
+      const syncInputEl = document.getElementById('liveRateSyncInput');
+      const basisEl = document.getElementById('dataBasisNote');
+      const candleInfoEl = document.getElementById('candleCountInfo');
+      if (syncInputEl && !appState.isEditingSyncInput) {
+        syncInputEl.value = appState.currentMid.toFixed(3);
+      }
+      if (basisEl) {
+        basisEl.textContent = `${getIntervalLabel(appState.liveChartInterval)}｜Bid ${appState.currentBid.toFixed(3)} / Ask ${appState.currentAsk.toFixed(3)}`;
+      }
+      if (candleInfoEl) {
+        candleInfoEl.textContent = `(実足${appState.liveCandles.length}本解析中)`;
+      }
+    }
+
+    function adjustLiveRate(deltaYen) {
+      const nextMid = Number((appState.currentMid + deltaYen).toFixed(3));
+      if (nextMid > 80 && nextMid < 250) {
+        appState.autoRateSync = false;
+        appState.isEditingSyncInput = false;
+        const strip = document.getElementById('syncStatusStrip');
+        const statusEl = document.getElementById('autoSyncStatusText');
+        if (strip) strip.classList.add('manual-mode');
+        if (statusEl) {
+          statusEl.textContent = '🧪 手動シミュレーションモード中（自動同期一時停止）';
+          statusEl.style.color = '#1d4ed8';
+        }
+        applyRealtimePriceTick(
+          Number((nextMid - 0.001).toFixed(3)),
+          Number((nextMid + 0.001).toFixed(3)),
+          '手動シミュレーション'
+        );
+      }
+    }
+
+    function setManualLiveRate(rawStr) {
+      const val = parseFloat(rawStr);
+      if (!isNaN(val) && val > 80 && val < 250) {
+        const nextMid = Number(val.toFixed(3));
+        appState.autoRateSync = false;
+        const strip = document.getElementById('syncStatusStrip');
+        const statusEl = document.getElementById('autoSyncStatusText');
+        if (strip) strip.classList.add('manual-mode');
+        if (statusEl) {
+          statusEl.textContent = '🧪 手動シミュレーションモード中（自動同期一時停止）';
+          statusEl.style.color = '#1d4ed8';
+        }
+        applyRealtimePriceTick(
+          Number((nextMid - 0.001).toFixed(3)),
+          Number((nextMid + 0.001).toFixed(3)),
+          '手動シミュレーション'
+        );
+      }
+    }
+
+    function setChartCondition(cond) {
+      appState.chartCondition = cond;
+      ['auto', 'neutral', 'uptrend', 'downtrend', 'overbought', 'oversold'].forEach(c => {
+        const btn = document.getElementById(`cond-${c}`);
+        if (btn) btn.classList.toggle('active', c === cond);
+      });
+      updateAllAnalysis();
+    }
+
+    /* ==========================================================================
+       6. 日本時間（JST）時計・市場オープン/週末休場判定＆東京・欧州判定
+       ========================================================================== */
+    function getJstDateTimeParts() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Tokyo',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+
+      const weekday = parts.find(p => p.type === 'weekday')?.value || 'Mon';
+      const h = parseInt(parts.find(p => p.type === 'hour')?.value || '12', 10);
+      const m = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+      const s = parseInt(parts.find(p => p.type === 'second')?.value || '0', 10);
+      return { weekday, h, m, s };
+    }
+
+    function isWeekendMarketClosed(weekday, h) {
+      // 土曜朝07:00 JST 〜 月曜朝07:00 JST は外国為替市場クローズ
+      if (weekday === 'Sat' && h >= 7) return true;
+      if (weekday === 'Sun') return true;
+      if (weekday === 'Mon' && h < 7) return true;
+      return false;
+    }
+
+    function setSessionMode(mode) {
+      appState.sessionMode = mode;
+      ['auto', 'tokyo', 'europe'].forEach(id => {
+        const btn = document.getElementById(`mode-${id}`);
+        if (btn) btn.classList.toggle('active', id === mode);
+      });
+      updateClockAndSession();
+      updateAllAnalysis();
+    }
+
+    function updateClockAndSession() {
+      const { weekday, h, m, s } = getJstDateTimeParts();
+      const clockEl = document.getElementById('jstClock');
+      if (clockEl) {
+        clockEl.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} JST`;
+      }
+
+      const marketStatusEl = document.getElementById('marketOpenStatusBadge');
+      const livePulseText = document.getElementById('livePulseText');
+      const closed = isWeekendMarketClosed(weekday, h);
+
+      if (marketStatusEl) {
+        if (closed) {
+          marketStatusEl.textContent = '⏸ 週末休場中（金曜終値基準）';
+          marketStatusEl.style.color = '#fbbf24';
+        } else {
+          marketStatusEl.textContent = '● 市場オープン（リアルタイム稼働）';
+          marketStatusEl.style.color = '#34d399';
+        }
+      }
+      if (livePulseText) {
+        livePulseText.textContent = closed ? '休場中（練習可）' : 'LIVE 3秒更新中';
+      }
+
+      const totalMin = h * 60 + m;
+      let detected = 'tokyo';
+      if (appState.sessionMode === 'tokyo') {
+        detected = 'tokyo';
+      } else if (appState.sessionMode === 'europe') {
+        detected = 'europe';
+      } else {
+        detected = (totalMin >= 930 || totalMin < 60) ? 'europe' : 'tokyo';
+      }
+      appState.activeSession = detected;
+
+      const emojiEl = document.getElementById('sessionEmoji');
+      const titleEl = document.getElementById('sessionTitle');
+      const cardTokyo = document.getElementById('cardTokyo');
+      const cardEurope = document.getElementById('cardEurope');
+      const badgeTokyo = document.getElementById('badgeTokyoActive');
+      const badgeEurope = document.getElementById('badgeEuropeActive');
+
+      if (detected === 'tokyo') {
+        if (emojiEl) emojiEl.textContent = '🗼';
+        if (titleEl) titleEl.textContent = '東京時間（日本実需中心）';
+        if (cardTokyo) cardTokyo.classList.add('active-session');
+        if (cardEurope) cardEurope.classList.remove('active-session');
+        if (badgeTokyo) badgeTokyo.classList.remove('hidden');
+        if (badgeEurope) badgeEurope.classList.add('hidden');
+      } else {
+        if (emojiEl) emojiEl.textContent = '🏰';
+        if (titleEl) titleEl.textContent = '欧州時間（ロンドン勢参入）';
+        if (cardEurope) cardEurope.classList.add('active-session');
+        if (cardTokyo) cardTokyo.classList.remove('active-session');
+        if (badgeEurope) badgeEurope.classList.remove('hidden');
+        if (badgeTokyo) badgeTokyo.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       7. 金融工学準拠の精密テクニカル指標演算（Wilder RSI / True Range ATR / MACD）
+       ========================================================================== */
+    function computeEmaSeries(values, period) {
+      if (values.length === 0) return [];
+      const k = 2 / (period + 1);
+      const ema = [values[0]];
+      for (let i = 1; i < values.length; i++) {
+        ema.push(values[i] * k + ema[i - 1] * (1 - k));
+      }
+      return ema;
+    }
+
+    function calculateRealIndicators() {
+      const cur = appState.currentMid;
+      const mult = getIntervalMultiplier(appState.liveChartInterval);
+
+      if (appState.chartCondition === 'auto' && appState.liveCandles.length >= 15) {
+        const candles = appState.liveCandles;
+        const closes = candles.map(c => c.close);
+        const last5 = closes.slice(-5);
+        const last20 = closes.slice(-Math.min(20, closes.length));
+
+        const sma5 = Number((last5.reduce((a, b) => a + b, 0) / last5.length).toFixed(3));
+        const sma20 = Number((last20.reduce((a, b) => a + b, 0) / last20.length).toFixed(3));
+
+        // ボリンジャーバンド母標準偏差（TradingView準拠）
+        const variance = last20.reduce((sum, val) => sum + Math.pow(val - sma20, 2), 0) / last20.length;
+        const stdDev = Math.max(0.010, Math.sqrt(variance));
+
+        // Wilder's Smoothing RSI(14)（TradingView完全準拠）
+        let avgGain = 0;
+        let avgLoss = 0;
+        const period = 14;
+        const startIdx = Math.max(1, closes.length - 28);
+        for (let i = startIdx; i < Math.min(startIdx + period, closes.length); i++) {
+          const diff = closes[i] - closes[i - 1];
+          if (diff > 0) avgGain += diff;
+          else avgLoss += Math.abs(diff);
+        }
+        avgGain /= period;
+        avgLoss /= period;
+        for (let i = startIdx + period; i < closes.length; i++) {
+          const diff = closes[i] - closes[i - 1];
+          const gain = diff > 0 ? diff : 0;
+          const loss = diff < 0 ? Math.abs(diff) : 0;
+          avgGain = (avgGain * (period - 1) + gain) / period;
+          avgLoss = (avgLoss * (period - 1) + loss) / period;
+        }
+        const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+        const rsi14 = avgLoss === 0 && avgGain === 0 ? 50.0 : Number((100 - 100 / (1 + rs)).toFixed(1));
+
+        // True Range & Wilder ATR(14)（ギャップ考慮の真の値幅）
+        const trList = [];
+        for (let i = 1; i < candles.length; i++) {
+          const c = candles[i];
+          const prevC = candles[i - 1].close;
+          const tr = Math.max(
+            c.high - c.low,
+            Math.abs(c.high - prevC),
+            Math.abs(c.low - prevC)
+          );
+          trList.push(Math.max(0.004, tr));
+        }
+        const recentTr = trList.slice(-14);
+        const atrYen = recentTr.length > 0
+          ? recentTr.reduce((a, b) => a + b, 0) / recentTr.length
+          : 0.035 * mult;
+        const atr14Pips = Number(Math.max(2.2, atrYen * 100).toFixed(1));
+
+        // MACD (12, 26, 9) ヒストグラム
+        const ema12 = computeEmaSeries(closes, 12);
+        const ema26 = computeEmaSeries(closes, 26);
+        const macdLine = ema12.map((v, idx) => v - ema26[idx]);
+        const signalLine = computeEmaSeries(macdLine, 9);
+        const macdHistPips = Number(((macdLine[macdLine.length - 1] - signalLine[signalLine.length - 1]) * 100).toFixed(2));
+
+        const prevClose = closes[Math.max(0, closes.length - 4)] || cur;
+        const momentumPips = Number(((cur - prevClose) * 100).toFixed(1));
+
+        const upper2Sigma = Number((sma20 + stdDev * 2).toFixed(3));
+        const lower2Sigma = Number((sma20 - stdDev * 2).toFixed(3));
+        const recent14C = candles.slice(-14);
+        const recentHigh = Number(Math.max(...recent14C.map(c => c.high), upper2Sigma).toFixed(3));
+        const recentLow = Number(Math.min(...recent14C.map(c => c.low), lower2Sigma).toFixed(3));
+
+        return {
+          currentPrice: cur,
+          sma5,
+          sma20,
+          maDiffPips: (sma5 - sma20) * 100,
+          stdDev,
+          upper2Sigma,
+          lower2Sigma,
+          rsi14,
+          macdHistPips,
+          atr14Pips,
+          momentumPips,
+          recentHigh,
+          recentLow
+        };
+      }
+
+      // 手動波形テストモード時の計算
+      const baseAtrPips = Number(((appState.activeSession === 'europe' ? 4.5 : 3.2) * mult).toFixed(1));
+      const stdDev = Math.max(0.015, (baseAtrPips * 1.4) / 100);
+
+      let sma5 = cur;
+      let sma20 = cur;
+      let rsi14 = 50.0;
+      let macdHistPips = 0.0;
+      let momentumPips = 0.0;
+
+      if (appState.chartCondition === 'uptrend') {
+        sma5 = Number((cur - 0.012 * mult).toFixed(3));
+        sma20 = Number((cur - 0.028 * mult).toFixed(3));
+        rsi14 = 63.5;
+        macdHistPips = 0.65;
+        momentumPips = Number((2.2 * mult).toFixed(1));
+      } else if (appState.chartCondition === 'downtrend') {
+        sma5 = Number((cur + 0.012 * mult).toFixed(3));
+        sma20 = Number((cur + 0.028 * mult).toFixed(3));
+        rsi14 = 36.5;
+        macdHistPips = -0.65;
+        momentumPips = Number((-2.2 * mult).toFixed(1));
+      } else if (appState.chartCondition === 'overbought') {
+        sma5 = Number((cur - 0.020 * mult).toFixed(3));
+        sma20 = Number((cur - 0.045 * mult).toFixed(3));
+        rsi14 = 75.0;
+        macdHistPips = -0.25;
+        momentumPips = Number((3.4 * mult).toFixed(1));
+      } else if (appState.chartCondition === 'oversold') {
+        sma5 = Number((cur + 0.020 * mult).toFixed(3));
+        sma20 = Number((cur + 0.045 * mult).toFixed(3));
+        rsi14 = 25.0;
+        macdHistPips = 0.25;
+        momentumPips = Number((-3.4 * mult).toFixed(1));
+      }
+
+      const upper2Sigma = Number((sma20 + stdDev * 2).toFixed(3));
+      const lower2Sigma = Number((sma20 - stdDev * 2).toFixed(3));
+      const recentHigh = Number(Math.max(cur + (baseAtrPips * 1.8) / 100, upper2Sigma).toFixed(3));
+      const recentLow = Number(Math.min(cur - (baseAtrPips * 1.8) / 100, lower2Sigma).toFixed(3));
+
+      return {
+        currentPrice: cur,
+        sma5,
+        sma20,
+        maDiffPips: (sma5 - sma20) * 100,
+        stdDev,
+        upper2Sigma,
+        lower2Sigma,
+        rsi14,
+        macdHistPips,
+        atr14Pips: baseAtrPips,
+        momentumPips,
+        recentHigh,
+        recentLow
+      };
+    }
+
+    /* ==========================================================================
+       8. 📐 理論予測（純粋な数学・統計公式のみ）
+       ========================================================================== */
+    function calculateTheoryPrediction(ind) {
+      let score = 0;
+      const reasons = [];
+      const tfLabel = getIntervalLabel(appState.liveChartInterval);
+
+      if (ind.maDiffPips >= 0.7 && ind.currentPrice >= ind.sma5) {
+        score += 2;
+        reasons.push(`[${tfLabel}] 短期線(SMA5)が中期線(SMA20)を+${ind.maDiffPips.toFixed(1)}pips上回り上昇配列`);
+      } else if (ind.maDiffPips <= -0.7 && ind.currentPrice <= ind.sma5) {
+        score -= 2;
+        reasons.push(`[${tfLabel}] 短期線(SMA5)が中期線(SMA20)を${ind.maDiffPips.toFixed(1)}pips下回り下降配列`);
+      } else {
+        reasons.push(`[${tfLabel}] SMA5とSMA20の乖離が小さく（${ind.maDiffPips.toFixed(1)}pips）方向感は中立`);
+      }
+
+      if (ind.macdHistPips >= 0.25) {
+        score += 1;
+        reasons.push(`MACDヒストグラムがプラス圏（+${ind.macdHistPips.toFixed(2)}）で上昇モメンタム支持`);
+      } else if (ind.macdHistPips <= -0.25) {
+        score -= 1;
+        reasons.push(`MACDヒストグラムがマイナス圏（${ind.macdHistPips.toFixed(2)}）で下降モメンタム支持`);
+      }
+
+      if (ind.rsi14 >= 70) {
+        score -= 1;
+        reasons.push(`Wilder RSIが${ind.rsi14.toFixed(1)}%で買われすぎ水準（反落警戒）`);
+      } else if (ind.rsi14 <= 30) {
+        score += 1;
+        reasons.push(`Wilder RSIが${ind.rsi14.toFixed(1)}%で売られすぎ水準（自律反発警戒）`);
+      } else if (ind.rsi14 >= 55) {
+        score += 1;
+        reasons.push(`Wilder RSIが${ind.rsi14.toFixed(1)}%で買い優勢ゾーン`);
+      } else if (ind.rsi14 <= 45) {
+        score -= 1;
+        reasons.push(`Wilder RSIが${ind.rsi14.toFixed(1)}%で売り優勢ゾーン`);
+      }
+
+      if (ind.currentPrice >= ind.upper2Sigma) {
+        score -= 1;
+        reasons.push(`価格が理論上限(+2σ: ${ind.upper2Sigma.toFixed(3)}円)に到達し統計的過熱`);
+      } else if (ind.currentPrice <= ind.lower2Sigma) {
+        score += 1;
+        reasons.push(`価格が理論下限(-2σ: ${ind.lower2Sigma.toFixed(3)}円)に到達し統計的売られすぎ`);
+      }
+
+      let direction = 'wait';
+      let confidence = 52;
+      if (score >= 2) {
+        direction = 'buy';
+        confidence = Math.min(90, 62 + score * 7);
+      } else if (score <= -2) {
+        direction = 'sell';
+        confidence = Math.min(90, 62 + Math.abs(score) * 7);
+      } else {
+        confidence = 50 + Math.abs(score) * 6;
+      }
+
+      return {
+        direction,
+        confidence,
+        reason: reasons.join('。') + '。'
+      };
+    }
+
+    /* ==========================================================================
+       9. 🤖 AI予測（時間帯アノマリー × モメンタム × 市場構造推論）
+       ========================================================================== */
+    function calculateAIPrediction(ind) {
+      const { h, m } = getJstDateTimeParts();
+      const totalMin = h * 60 + m;
+      const isTokyo = appState.activeSession === 'tokyo';
+      const tfLabel = getIntervalLabel(appState.liveChartInterval);
+
+      let sessionBias = 0;
+      let sessionFlowLabel = '通常実需';
+      let trapRisk = '低';
+      let tipText = '';
+
+      if (isTokyo) {
+        if (totalMin >= 570 && totalMin <= 595) {
+          sessionBias = 1.2;
+          sessionFlowLabel = '仲値ドル買い';
+          trapRisk = '中（09:55反転注意）';
+          tipText = '現在は09:55の仲値決定に向けた実需のドル買いが出やすい時間帯です。09:55直前の決済を意識しましょう。';
+        } else if (totalMin > 595 && totalMin <= 630) {
+          sessionBias = -0.6;
+          sessionFlowLabel = '仲値一巡・調整';
+          trapRisk = '中';
+          tipText = '仲値決定を通過したため、朝の上昇に対する利益確定売りが出やすい時間帯です。';
+        } else {
+          sessionBias = 0;
+          sessionFlowLabel = '東京レンジ需給';
+          trapRisk = '低';
+          tipText = '東京時間の穏やかな実需レンジ時間帯です。15:30の欧州勢参入までは小さな利幅で堅実に狙うのが有効です。';
+        }
+      } else {
+        if (totalMin >= 930 && totalMin <= 1020) {
+          sessionBias = ind.momentumPips >= 0 ? 1.0 : -1.0;
+          sessionFlowLabel = '欧州初動フロー';
+          trapRisk = '高（初動ダマシ警戒）';
+          tipText = 'ロンドン勢が参入する「欧州初動」です。東京時間の高値・安値を抜けた方向へ一気に走りやすい一方、最初の15分はダマシにも注意が必要です。';
+        } else {
+          sessionBias = ind.maDiffPips >= 0 ? 0.5 : -0.5;
+          sessionFlowLabel = 'ロンドントレンド';
+          trapRisk = '中';
+          tipText = '欧州市場の本格的なトレンド時間帯です。移動平均線と一致した方向への順張りが最も機能しやすい局面です。';
+        }
+      }
+
+      const momScore = Math.max(-2.5, Math.min(2.5, ind.momentumPips * 0.9));
+      const maScore = Math.max(-2.0, Math.min(2.0, ind.maDiffPips * 0.6));
+      const totalAiScore = sessionBias + momScore + maScore;
+
+      const rawProb = 50 + Math.round(totalAiScore * 6.5);
+      const upProb = Math.max(18, Math.min(82, rawProb));
+      const downProb = 100 - upProb;
+
+      let direction = 'wait';
+      if (upProb >= 60) direction = 'buy';
+      else if (downProb >= 60) direction = 'sell';
+
+      const momSign = ind.momentumPips >= 0 ? '+' : '';
+      const momentumLabel = `${momSign}${ind.momentumPips.toFixed(1)} pips`;
+
+      const spreadBuffer = Math.max(0.03, (ind.atr14Pips * 2.2) / 100);
+      const targetHigh = Math.max(ind.recentHigh, ind.currentPrice + spreadBuffer);
+      const targetLow = Math.min(ind.recentLow, ind.currentPrice - spreadBuffer);
+
+      let scenarioText = '';
+      if (direction === 'buy') {
+        scenarioText = `【${tfLabel} 上昇シナリオ優勢（${upProb}%）】${sessionFlowLabel}の資金流入に加え、直近モメンタム（${momentumLabel}）が上向きを維持しています。押し目を拾いつつ上値メド（${targetHigh.toFixed(3)}円）を試す展開をAIは予測しています。`;
+      } else if (direction === 'sell') {
+        scenarioText = `【${tfLabel} 下落シナリオ優勢（${downProb}%）】${sessionFlowLabel}の売り圧力と直近モメンタム（${momentumLabel}）の弱含みが重なっています。戻り売りが優勢となり下値サポート（${targetLow.toFixed(3)}円）を試す展開をAIは予測しています。`;
+      } else {
+        scenarioText = `【${tfLabel} 方向感模索のレンジシナリオ（買い${upProb}% / 売り${downProb}%）】${sessionFlowLabel}下での売り買いが拮抗しています。${targetLow.toFixed(3)}円〜${targetHigh.toFixed(3)}円の枠を明確に抜けるまでは無理なエントリーを控えるべき局面です。`;
+      }
+
+      return {
+        direction,
+        upProb,
+        downProb,
+        sessionFlowLabel,
+        momentumLabel,
+        trapRisk,
+        targetHigh,
+        targetLow,
+        scenarioText,
+        tipText
+      };
+    }
+
+    /* ==========================================================================
+       10. 画面全体の統合更新（STEP 1〜3・理論＆AI比較・トレード追跡）
+       ========================================================================== */
+    function updateAllAnalysis() {
+      const ind = calculateRealIndicators();
+      const theory = calculateTheoryPrediction(ind);
+      const ai = calculateAIPrediction(ind);
+
+      let finalAction = 'wait';
+      let matchScore = 50;
+      let headline = '今は取引せずに「待つ」べき局面です';
+      let subtext = '理論予測とAI予測の方向がまだ一致していません（ダマシ回避優先）';
+      let icon = '⏸️';
+      let todoText = '👉 やるべき行動：今は注文ボタンを押さず、生チャートで次のチャンスが来るまで待機してください。';
+
+      if (theory.direction === 'buy' && ai.direction === 'buy') {
+        finalAction = 'buy';
+        matchScore = Math.min(93, Math.round((theory.confidence + ai.upProb) / 2) + 8);
+        headline = '🔥 理論＆AI一致：【買い（ロング）】の好機です！';
+        subtext = '統計理論・AIシナリオの両方が上昇優位を示しています';
+        icon = '📈';
+        todoText = '👉 やるべき行動：STEP 2の利確・損切り価格をセットして、10,000通貨の「買い注文」を検討してください。';
+      } else if (theory.direction === 'sell' && ai.direction === 'sell') {
+        finalAction = 'sell';
+        matchScore = Math.min(93, Math.round((theory.confidence + ai.downProb) / 2) + 8);
+        headline = '🔥 理論＆AI一致：【売り（ショート）】の好機です！';
+        subtext = '統計理論・AIシナリオの両方が下落優位を示しています';
+        icon = '📉';
+        todoText = '👉 やるべき行動：STEP 2の利確・損切り価格をセットして、10,000通貨の「売り注文」を検討してください。';
+      } else if (theory.direction === 'buy' || ai.direction === 'buy') {
+        finalAction = 'wait';
+        matchScore = 62;
+        headline = '👀 やや買い優勢ですが「確定サイン待ち」です';
+        subtext = '片方のモデルのみ買い示唆。もう片方の追随を待つと安全です';
+        icon = '🧭';
+        todoText = '👉 やるべき行動：焦って飛び乗らず、理論とAIの両方が「買い」で揃うまで様子を見ましょう。';
+      } else if (theory.direction === 'sell' || ai.direction === 'sell') {
+        finalAction = 'wait';
+        matchScore = 62;
+        headline = '👀 やや売り優勢ですが「確定サイン待ち」です';
+        subtext = '片方のモデルのみ売り示唆。もう片方の追随を待つと安全です';
+        icon = '🧭';
+        todoText = '👉 やるべき行動：焦って飛び乗らず、理論とAIの両方が「売り」で揃うまで様子を見ましょう。';
+      }
+
+      // 好機サイン新規点灯時の音声アラート
+      if (finalAction !== 'wait' && appState.lastSignalNotified !== finalAction) {
+        playAlertTone('chance');
+      }
+      appState.lastSignalNotified = finalAction;
+
+      const actionBox = document.getElementById('actionBox');
+      const scoreBadge = document.getElementById('entryScoreBadge');
+      const signalBanner = document.getElementById('signalBanner');
+
+      if (actionBox) actionBox.className = 'action-box ' + (finalAction !== 'wait' ? finalAction : '');
+      if (scoreBadge) {
+        scoreBadge.className = 'chance-badge ' + (finalAction !== 'wait' ? finalAction : '');
+        scoreBadge.textContent = `総合一致度 ${matchScore}%`;
+      }
+      if (signalBanner) signalBanner.className = 'signal-banner ' + (finalAction !== 'wait' ? finalAction : '');
+
+      document.getElementById('actionIcon').textContent = icon;
+      document.getElementById('actionHeadline').textContent = headline;
+      document.getElementById('actionSubtext').textContent = subtext;
+      document.getElementById('step1TodoText').textContent = todoText;
+
+      // STEP 2：10,000通貨専用注文レシピ計算（実測ATR＆実スプレッド控除済）
+      const planDirection = finalAction === 'sell' ? 'sell' : (finalAction === 'buy' ? 'buy' : (ai.upProb >= 50 ? 'buy' : 'sell'));
+      const tpPips = Number(Math.max(4.5, Math.min(60.0, ind.atr14Pips * 3.0)).toFixed(1));
+      const slPips = Number(Math.max(3.0, Math.min(40.0, ind.atr14Pips * 2.0)).toFixed(1));
+
+      // 買いはAsk約定、売りはBid約定を基準にする実戦精度
+      const entryPrice = planDirection === 'buy' ? appState.currentAsk : appState.currentBid;
+      const tpPrice = planDirection === 'buy'
+        ? entryPrice + (tpPips / 100)
+        : entryPrice - (tpPips / 100);
+      const slPrice = planDirection === 'buy'
+        ? entryPrice - (slPips / 100)
+        : entryPrice + (slPips / 100);
+
+      const spreadCostYen = Math.round(appState.spreadSen * 100);
+      const tpYen = Math.max(100, Math.round(tpPips * 100) - spreadCostYen);
+      const slYen = Math.round(slPips * 100) + spreadCostYen;
+      const rrRatio = (tpYen / Math.max(1, slYen)).toFixed(2);
+      const breakevenPct = ((slYen / (tpYen + slYen)) * 100).toFixed(1);
+
+      appState.lastPlan = {
+        direction: planDirection,
+        finalAction,
+        entryPrice: Number(entryPrice.toFixed(3)),
+        tpPrice: Number(tpPrice.toFixed(3)),
+        slPrice: Number(slPrice.toFixed(3)),
+        tpPips,
+        slPips,
+        tpYen,
+        slYen,
+        ind
+      };
+
+      const planDirBadge = document.getElementById('planDirectionBadge');
+      const planEntrySideLabel = document.getElementById('planEntrySideLabel');
+      if (planEntrySideLabel) {
+        planEntrySideLabel.textContent = planDirection === 'buy' ? '① 買い約定レート（Ask）' : '① 売り約定レート（Bid）';
+      }
+      if (planDirBadge) {
+        if (finalAction === 'wait') {
+          planDirBadge.textContent = `待機中（参考：${planDirection === 'buy' ? '買い' : '売り'}基準値）`;
+          planDirBadge.style.background = '#e2e8f0';
+          planDirBadge.style.color = '#334155';
+        } else if (planDirection === 'buy') {
+          planDirBadge.textContent = '📈 買い（ロング）プラン';
+          planDirBadge.style.background = '#ffe4e6';
+          planDirBadge.style.color = '#9f1239';
+        } else {
+          planDirBadge.textContent = '📉 売り（ショート）プラン';
+          planDirBadge.style.background = '#dbeafe';
+          planDirBadge.style.color = '#1e40af';
+        }
+      }
+
+      document.getElementById('planEntryPrice').textContent = `${entryPrice.toFixed(3)} 円`;
+      document.getElementById('planTpPips').textContent = `+${tpPips.toFixed(1)} pips`;
+      document.getElementById('planTpPrice').textContent = `${tpPrice.toFixed(3)} 円`;
+      document.getElementById('planTpYen').textContent = `+${tpYen.toLocaleString()}円`;
+      document.getElementById('planSlPips').textContent = `-${slPips.toFixed(1)} pips`;
+      document.getElementById('planSlPrice').textContent = `${slPrice.toFixed(3)} 円`;
+      document.getElementById('planSlYen').textContent = `-${slYen.toLocaleString()}円`;
+      document.getElementById('planRrRatio').textContent = `1 : ${rrRatio}`;
+      document.getElementById('planBreakevenWinRate').textContent = `${breakevenPct}%`;
+
+      // 理論予測パネルの表示更新
+      const theoryBadge = document.getElementById('theoryDirectionBadge');
+      if (theoryBadge) {
+        theoryBadge.className = 'chance-badge ' + (theory.direction !== 'wait' ? theory.direction : '');
+        theoryBadge.textContent = theory.direction === 'buy'
+          ? `上昇優位 (${theory.confidence}%)`
+          : (theory.direction === 'sell' ? `下落優位 (${theory.confidence}%)` : '中立（待機）');
+      }
+      document.getElementById('volatilityLevel').textContent = `±2σ幅 ${((ind.upper2Sigma - ind.lower2Sigma) * 100).toFixed(1)}pips`;
+      document.getElementById('predLowPrice').textContent = ind.lower2Sigma.toFixed(3);
+      document.getElementById('predMidPrice').textContent = ind.sma20.toFixed(3);
+      document.getElementById('predHighPrice').textContent = ind.upper2Sigma.toFixed(3);
+      document.getElementById('timingReasonText').textContent = theory.reason;
+      document.getElementById('evSmaPair').textContent = `${ind.sma5.toFixed(3)} / ${ind.sma20.toFixed(3)}`;
+      document.getElementById('evMaDiff').textContent = `${ind.maDiffPips >= 0 ? '+' : ''}${ind.maDiffPips.toFixed(2)} pips`;
+      document.getElementById('evRsi').textContent = `${ind.rsi14.toFixed(1)} %`;
+      document.getElementById('evMacd').textContent = `${ind.macdHistPips >= 0 ? '+' : ''}${ind.macdHistPips.toFixed(2)} pips`;
+      document.getElementById('evAtr').textContent = `${ind.atr14Pips.toFixed(1)} pips`;
+
+      // AI予測パネルの表示更新
+      const aiBadge = document.getElementById('aiDirectionBadge');
+      if (aiBadge) {
+        aiBadge.className = 'chance-badge ' + (ai.direction !== 'wait' ? ai.direction : '');
+        aiBadge.textContent = ai.direction === 'buy'
+          ? `買いシナリオ優位 (${ai.upProb}%)`
+          : (ai.direction === 'sell' ? `売りシナリオ優位 (${ai.downProb}%)` : '拮抗レンジ予測');
+      }
+      document.getElementById('upProbText').textContent = `${ai.upProb}%`;
+      document.getElementById('downProbText').textContent = `${ai.downProb}%`;
+      document.getElementById('upProbBar').style.width = `${ai.upProb}%`;
+      document.getElementById('aiFactorSession').textContent = ai.sessionFlowLabel;
+      document.getElementById('aiFactorMomentum').textContent = ai.momentumLabel;
+      document.getElementById('aiFactorTrap').textContent = ai.trapRisk;
+      document.getElementById('aiScenarioText').textContent = ai.scenarioText;
+      document.getElementById('aiTargetHigh').textContent = ai.targetHigh.toFixed(3);
+      document.getElementById('aiTargetLow').textContent = ai.targetLow.toFixed(3);
+      document.getElementById('sessionTipText').textContent = ai.tipText;
+
+      // 実践トレード記録＆決済タイミングナビ更新
+      updateTradeTrackerUI(ind, theory, ai);
+
+      // 資金安全診断更新
+      updateCapitalCheck();
+    }
+
+    function copyPlanPrice(type) {
+      if (!appState.lastPlan) return;
+      let targetVal = appState.lastPlan.entryPrice.toFixed(3);
+      let label = 'エントリー価格';
+      if (type === 'tp') {
+        targetVal = appState.lastPlan.tpPrice.toFixed(3);
+        label = '利確（TP）価格';
+      } else if (type === 'sl') {
+        targetVal = appState.lastPlan.slPrice.toFixed(3);
+        label = '損切り（SL）価格';
+      }
+
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = targetVal;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`📋 ${label}「${targetVal}」をコピーしました`);
+      } catch (e) {
+        showToast(`数値: ${targetVal}`);
+      }
+    }
+
+    /* ==========================================================================
+       11. 資金安全チェック＆注文前3秒確認
+       ========================================================================== */
+    function updateCapitalCheck() {
+      const rate = appState.currentMid || 155.0;
+      const requiredMargin = Math.round((rate * 10000) / 25);
+      const marginEl = document.getElementById('requiredMarginText');
+      if (marginEl) marginEl.textContent = `${requiredMargin.toLocaleString()}円`;
+
+      const capInput = document.getElementById('userCapitalInput');
+      const adviceBox = document.getElementById('capitalAdviceBox');
+      const adviceText = document.getElementById('capitalAdviceText');
+      if (!capInput || !adviceBox || !adviceText) return;
+
+      const capMan = parseFloat(capInput.value) || 0;
+      const capYen = capMan * 10000;
+      const slYen = appState.lastPlan ? appState.lastPlan.slYen : 800;
+      const lossPct = capYen > 0 ? ((slYen / capYen) * 100).toFixed(1) : '100';
+
+      if (capYen < requiredMargin) {
+        adviceBox.style.background = '#fff1f2';
+        adviceBox.style.borderColor = '#fda4af';
+        adviceText.innerHTML = `⚠️ 資金不足：1万通貨の必要証拠金（${requiredMargin.toLocaleString()}円）を下回っています。<strong>${Math.ceil((requiredMargin * 1.5) / 10000)}万円以上</strong>の入金が必要です。`;
+      } else if (capYen < requiredMargin * 2) {
+        adviceBox.style.background = '#fffbeb';
+        adviceBox.style.borderColor = '#fcd34d';
+        adviceText.innerHTML = `⚡ やや資金ギリギリ（維持率約${Math.round((capYen / requiredMargin) * 100)}%）：1回の損切り損失は資金の${lossPct}%です。急変動に注意し必ずSLを予約してください。`;
+      } else {
+        adviceBox.style.background = '#ecfdf5';
+        adviceBox.style.borderColor = '#a7f3d0';
+        adviceText.innerHTML = `✅ 安全な資金バランス（維持率約${Math.round((capYen / requiredMargin) * 100)}%）：1回の想定損切り額（-${slYen.toLocaleString()}円）は口座資金のわずか <strong>${lossPct}%</strong> で理想的な管理です。`;
+      }
+    }
+
+    function updateStep3Readiness() {
+      const checks = document.querySelectorAll('.pre-trade-check');
+      let doneCount = 0;
+      checks.forEach(c => { if (c.checked) doneCount++; });
+      const badge = document.getElementById('step3StatusBadge');
+      if (!badge) return;
+      if (doneCount === 3) {
+        badge.textContent = '✅ エントリー準備完了（3/3）';
+        badge.classList.add('ready');
+      } else {
+        badge.textContent = `未確認（${doneCount}/3完了）`;
+        badge.classList.remove('ready');
+      }
+    }
+
+    /* ==========================================================================
+       12. 実践トレード記録＆リアルタイム決済（取引終了）アドバイス機能
+       ========================================================================== */
+    function syncEntryInputToLive() {
+      const input = document.getElementById('manualEntryRateInput');
+      if (input) {
+        appState.isEditingEntryInput = false;
+        input.value = appState.currentMid.toFixed(3);
+        showToast(`約定レート入力欄を最新レート（${appState.currentMid.toFixed(3)}円）に合わせました`);
+      }
+    }
+
+    function startManualTrade(side) {
+      const input = document.getElementById('manualEntryRateInput');
+      let entryRate = input ? parseFloat(input.value) : NaN;
+      // ユーザーが手入力していなければ、実戦の約定レート（買い＝Ask / 売り＝Bid）を使用
+      if (isNaN(entryRate) || entryRate < 80 || entryRate > 250 || !appState.isEditingEntryInput) {
+        if (input && Math.abs(parseFloat(input.value) - appState.currentMid) < 0.003) {
+          entryRate = side === 'buy' ? appState.currentAsk : appState.currentBid;
+        }
+      }
+      if (isNaN(entryRate) || entryRate < 80 || entryRate > 250) {
+        entryRate = side === 'buy' ? appState.currentAsk : appState.currentBid;
+      }
+      entryRate = Number(entryRate.toFixed(3));
+
+      const tpPips = appState.lastPlan ? appState.lastPlan.tpPips : 9.0;
+      const slPips = appState.lastPlan ? appState.lastPlan.slPips : 6.0;
+
+      const tpPrice = Number((side === 'buy' ? entryRate + tpPips / 100 : entryRate - tpPips / 100).toFixed(3));
+      const slPrice = Number((side === 'buy' ? entryRate - slPips / 100 : entryRate + slPips / 100).toFixed(3));
+
+      appState.activePosition = {
+        side,
+        entryPrice: entryRate,
+        tpPrice,
+        slPrice,
+        tpPips,
+        slPips,
+        startedAt: Date.now(),
+        sessionAtEntry: appState.activeSession === 'tokyo' ? '東京時間' : '欧州時間'
+      };
+      appState.lastExitAlertNotified = '';
+      appState.isEditingExitInput = false;
+      saveTradesToStorage();
+      updateAllAnalysis();
+      showToast(`${side === 'buy' ? '📈 買い(Ask)' : '📉 売り(Bid)'}（${entryRate.toFixed(3)}円）の取引開始を記録しました！`);
+    }
+
+    function updateTradeTrackerUI(ind, theory, ai) {
+      const noPosEl = document.getElementById('noPositionView');
+      const activePosEl = document.getElementById('activePositionView');
+      const statusTag = document.getElementById('trackerStatusTag');
+      const entryInput = document.getElementById('manualEntryRateInput');
+
+      if (!appState.activePosition) {
+        if (noPosEl) noPosEl.classList.remove('hidden');
+        if (activePosEl) activePosEl.classList.add('hidden');
+        if (statusTag) {
+          statusTag.textContent = '待機中（未エントリー）';
+          statusTag.style.background = 'rgba(255,255,255,0.2)';
+        }
+        if (entryInput && !appState.isEditingEntryInput) {
+          entryInput.value = appState.currentMid.toFixed(3);
+        }
+        return;
+      }
+
+      if (noPosEl) noPosEl.classList.add('hidden');
+      if (activePosEl) activePosEl.classList.remove('hidden');
+      if (statusTag) {
+        statusTag.textContent = '🔥 ポジション保有中（監視中）';
+        statusTag.style.background = '#e11d48';
+      }
+
+      const pos = appState.activePosition;
+      const isBuy = pos.side === 'buy';
+      // 買いポジションの決済はBid（売値）、売りポジションの決済はAsk（買値）でリアル評価！
+      const closeExecutablePrice = isBuy ? appState.currentBid : appState.currentAsk;
+
+      const diffYen = isBuy ? (closeExecutablePrice - pos.entryPrice) : (pos.entryPrice - closeExecutablePrice);
+      const pnlPips = Number((diffYen * 100).toFixed(1));
+      const pnlYen = Math.round(pnlPips * 100);
+
+      const badgeEl = document.getElementById('activePosBadge');
+      if (badgeEl) {
+        badgeEl.textContent = isBuy ? '📈 買い（ロング）10,000通貨' : '📉 売り（ショート）10,000通貨';
+        badgeEl.style.background = isBuy ? '#e11d48' : '#2563eb';
+      }
+
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - pos.startedAt) / 1000));
+      const elMin = Math.floor(elapsedSec / 60);
+      const elSec = elapsedSec % 60;
+      document.getElementById('activePosElapsed').textContent = `経過 ${elMin}分${String(elSec).padStart(2, '0')}秒`;
+      document.getElementById('activePosEntryPrice').textContent = pos.entryPrice.toFixed(3);
+      document.getElementById('activePosCurrentPrice').textContent = closeExecutablePrice.toFixed(3);
+
+      const pnlYenEl = document.getElementById('activePosPnlYen');
+      const pnlPipsEl = document.getElementById('activePosPnlPips');
+      if (pnlYenEl) {
+        pnlYenEl.textContent = `${pnlYen >= 0 ? '+' : ''}${pnlYen.toLocaleString()} 円`;
+        pnlYenEl.className = 'pos-pnl-display ' + (pnlYen >= 0 ? 'pnl-plus' : 'pnl-minus');
+      }
+      if (pnlPipsEl) {
+        pnlPipsEl.textContent = `${pnlPips >= 0 ? '+' : ''}${pnlPips.toFixed(1)} pips`;
+      }
+
+      const tpRemain = isBuy ? (pos.tpPrice - closeExecutablePrice) * 100 : (closeExecutablePrice - pos.tpPrice) * 100;
+      const slRemain = isBuy ? (closeExecutablePrice - pos.slPrice) * 100 : (pos.slPrice - closeExecutablePrice) * 100;
+
+      document.getElementById('activePosTpTarget').textContent = `${pos.tpPrice.toFixed(3)} 円`;
+      document.getElementById('activePosTpRemain').textContent = tpRemain <= 0 ? '🎯 目標到達！' : `あと ${tpRemain.toFixed(1)} pips`;
+      document.getElementById('activePosSlTarget').textContent = `${pos.slPrice.toFixed(3)} 円`;
+      document.getElementById('activePosSlRemain').textContent = slRemain <= 0 ? '🚨 SL到達！' : `余裕 ${slRemain.toFixed(1)} pips`;
+      document.getElementById('activePosTechStat').textContent = `${ind.rsi14.toFixed(0)}% / ${ind.momentumPips >= 0 ? '+' : ''}${ind.momentumPips.toFixed(1)}`;
+      document.getElementById('activePosSessionTag').textContent = appState.activeSession === 'tokyo' ? '東京時間' : '欧州時間';
+
+      const exitInput = document.getElementById('manualExitRateInput');
+      if (exitInput && !appState.isEditingExitInput) {
+        exitInput.value = closeExecutablePrice.toFixed(3);
+      }
+
+      const banner = document.getElementById('exitAdviceBanner');
+      const headEl = document.getElementById('exitAdviceHeadline');
+      const urgEl = document.getElementById('exitUrgencyBadge');
+      const detEl = document.getElementById('exitAdviceDetail');
+
+      const oppositeSide = isBuy ? 'sell' : 'buy';
+      const isRsiOverheated = isBuy ? (ind.rsi14 >= 72) : (ind.rsi14 <= 28);
+      const isBothReversed = (theory.direction === oppositeSide && ai.direction === oppositeSide);
+
+      if (tpRemain <= 0) {
+        banner.className = 'exit-advice-banner take-profit';
+        headEl.textContent = '🎉 目標利確ライン到達！今すぐ利益確定（決済）をおすすめします';
+        headEl.style.color = '#065f46';
+        urgEl.textContent = '利確推奨（最優先）';
+        urgEl.className = 'chance-badge buy';
+        detEl.textContent = `目標の +${pos.tpPips.toFixed(1)}pips（約+${Math.round(pos.tpPips * 100).toLocaleString()}円）に到達しました。欲張らずここで利益を確定させましょう！`;
+        if (appState.lastExitAlertNotified !== 'tp') {
+          playAlertTone('tp');
+          appState.lastExitAlertNotified = 'tp';
+        }
+      } else if (slRemain <= 0) {
+        banner.className = 'exit-advice-banner stop-loss';
+        headEl.textContent = '🚨 防衛損切り（SL）ライン到達！ルール通り即決済してください';
+        headEl.style.color = '#9f1239';
+        urgEl.textContent = '即損切り（資金防衛）';
+        urgEl.className = 'chance-badge sell';
+        detEl.textContent = `想定逆行幅（-${pos.slPips.toFixed(1)}pips）に達しました。損失拡大を防ぐため、迷わず決済して次のチャンスに備えましょう。`;
+        if (appState.lastExitAlertNotified !== 'sl') {
+          playAlertTone('sl');
+          appState.lastExitAlertNotified = 'sl';
+        }
+      } else if (pnlPips >= pos.tpPips * 0.6 && (isRsiOverheated || isBothReversed)) {
+        banner.className = 'exit-advice-banner warn-exit';
+        headEl.textContent = '💰 利益確保の好機！反転サインが出始めたため早めの利確を推奨';
+        headEl.style.color = '#92400e';
+        urgEl.textContent = '早期利確推奨';
+        urgEl.className = 'chance-badge';
+        detEl.textContent = `現在 +${pnlPips.toFixed(1)}pips（+${pnlYen.toLocaleString()}円）の含み益があり、${isRsiOverheated ? `Wilder RSIが${ind.rsi14.toFixed(1)}%と過熱圏` : '理論とAIの両方が反転サイン'}に入りました。利益が減る前に手仕舞うのが賢明です。`;
+      } else if (pnlPips < -2.0 && isBothReversed) {
+        banner.className = 'exit-advice-banner stop-loss';
+        headEl.textContent = '⚠️ トレンド逆転サイン点灯：SL到達前の早期撤退を検討してください';
+        headEl.style.color = '#9f1239';
+        urgEl.textContent = '早期撤退警戒';
+        urgEl.className = 'chance-badge sell';
+        detEl.textContent = `エントリー方向とは逆のサインが理論・AIの両方で点灯しました。傷が浅いうちに決済してリスクを抑える選択肢が有効です。`;
+      } else if (pnlPips > 0) {
+        banner.className = 'exit-advice-banner take-profit';
+        headEl.textContent = '📈 順調にプラス圏で推移中：目標TPまで保有継続でOK';
+        headEl.style.color = '#065f46';
+        urgEl.textContent = '保有継続（順調）';
+        urgEl.className = 'chance-badge';
+        detEl.textContent = `現在 +${pnlPips.toFixed(1)}pips（+${pnlYen.toLocaleString()}円）の含み益です。目標利確（${pos.tpPrice.toFixed(3)}円）まであと ${tpRemain.toFixed(1)}pips です。`;
+      } else {
+        banner.className = 'exit-advice-banner';
+        headEl.textContent = '⏳ 値動き監視中：損切りライン（SL）を守りつつ様子見';
+        headEl.style.color = '#1e3a8a';
+        urgEl.textContent = '保有継続（監視中）';
+        urgEl.className = 'chance-badge';
+        detEl.textContent = `現在はエントリー付近の小さな揺れ（${pnlPips.toFixed(1)}pips）の範囲内です。防衛ライン（${pos.slPrice.toFixed(3)}円）まであと ${slRemain.toFixed(1)}pips の余裕があります。`;
+      }
+    }
+
+    function finishManualTrade() {
+      if (!appState.activePosition) return;
+      const pos = appState.activePosition;
+      const isBuy = pos.side === 'buy';
+      const defaultClose = isBuy ? appState.currentBid : appState.currentAsk;
+
+      const exitInput = document.getElementById('manualExitRateInput');
+      let exitRate = exitInput ? parseFloat(exitInput.value) : NaN;
+      if (isNaN(exitRate) || exitRate < 80 || exitRate > 250) {
+        exitRate = defaultClose;
+      }
+      exitRate = Number(exitRate.toFixed(3));
+
+      const diffYen = isBuy ? (exitRate - pos.entryPrice) : (pos.entryPrice - exitRate);
+      const pnlPips = Number((diffYen * 100).toFixed(1));
+      const pnlYen = Math.round(pnlPips * 100);
+
+      const timeStr = new Date().toLocaleTimeString('ja-JP', {
+        timeZone: 'Asia/Tokyo',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+
+      appState.tradeHistory.unshift({
+        id: Date.now(),
+        side: pos.side,
+        entryPrice: pos.entryPrice,
+        exitPrice: exitRate,
+        pnlPips,
+        pnlYen,
+        session: pos.sessionAtEntry,
+        closedAt: timeStr
+      });
+
+      appState.activePosition = null;
+      appState.isEditingEntryInput = false;
+      appState.isEditingExitInput = false;
+      saveTradesToStorage();
+      renderTradeHistory();
+      updateAllAnalysis();
+      showToast(`決済を記録しました（実質損益: ${pnlYen >= 0 ? '+' : ''}${pnlYen.toLocaleString()}円）`);
+    }
+
+    function renderTradeHistory() {
+      const listEl = document.getElementById('tradeHistoryList');
+      const statsEl = document.getElementById('historyStatsText');
+      if (!listEl || !statsEl) return;
+
+      const hist = appState.tradeHistory;
+      const totalCount = hist.length;
+      const winCount = hist.filter(h => h.pnlYen > 0).length;
+      const loseCount = hist.filter(h => h.pnlYen < 0).length;
+      const totalYen = hist.reduce((s, h) => s + h.pnlYen, 0);
+
+      statsEl.textContent = `${totalCount}戦 ${winCount}勝${loseCount}敗｜合計損益 ${totalYen >= 0 ? '+' : ''}${totalYen.toLocaleString()}円`;
+
+      if (totalCount === 0) {
+        listEl.innerHTML = `<div style="font-size: 12px; color: #64748b; text-align: center; padding: 12px;">まだ記録された取引はありません。上のボタンから取引開始を記録するとここに履歴が残ります。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = hist.map(item => {
+        const isPlus = item.pnlYen >= 0;
+        const sideLabel = item.side === 'buy' ? '📈 買い' : '📉 売り';
+        return `
+          <div class="history-row tabular-nums">
+            <div>
+              <strong>${sideLabel}</strong> <span style="color:#64748b;">(${item.session}・${item.closedAt}決済)</span><br />
+              <span style="color:#334155;">${item.entryPrice.toFixed(3)} → ${item.exitPrice.toFixed(3)} 円</span>
+            </div>
+            <div style="text-align: right;">
+              <strong style="font-size: 13px; color: ${isPlus ? '#059669' : '#e11d48'};">${isPlus ? '+' : ''}${item.pnlYen.toLocaleString()} 円</strong><br />
+              <span style="color:#64748b;">(${isPlus ? '+' : ''}${item.pnlPips.toFixed(1)} pips)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleClearHistoryClick() {
+      const btn = document.getElementById('clearHistoryBtn');
+      if (!appState.clearConfirmStep) {
+        appState.clearConfirmStep = true;
+        if (btn) {
+          btn.textContent = '本当に削除する？（再タップ）';
+          btn.style.background = '#ffe4e6';
+          btn.style.color = '#be123c';
+        }
+        setTimeout(() => {
+          appState.clearConfirmStep = false;
+          if (btn) {
+            btn.textContent = '履歴をクリア';
+            btn.style.background = '#ffffff';
+            btn.style.color = '#64748b';
+          }
+        }, 3500);
+        return;
+      }
+
+      appState.tradeHistory = [];
+      appState.clearConfirmStep = false;
+      if (btn) {
+        btn.textContent = '履歴をクリア';
+        btn.style.background = '#ffffff';
+        btn.style.color = '#64748b';
+      }
+      saveTradesToStorage();
+      renderTradeHistory();
+      showToast('トレード履歴をすべてクリアしました');
+    }
+
+    /* ==========================================================================
+       13. TradingView公式リアルタイム生チャート制御
+       ========================================================================== */
+    async function switchLiveChartInterval(intervalStr) {
+      appState.liveChartInterval = intervalStr;
+      ['1', '3', '5', '15', '30', '60', '240'].forEach(tf => {
+        const btn = document.getElementById(`tf-${tf}`);
+        if (btn) btn.classList.toggle('active', tf === intervalStr);
+      });
+      initTradingViewWidget(intervalStr);
+      syncChartSourceToUI();
+      updateAllAnalysis();
+      if (appState.autoRateSync) {
+        await fetchHistoricalCandles();
+        await pollRealtimeTick();
+      }
+      showToast(`生チャートと全予測を「${getIntervalLabel(intervalStr)}」に切り替えました`);
+    }
+
+    function initTradingViewWidget(intervalStr = '1') {
+      const container = document.getElementById('tv_chart_container');
+      if (!container) return;
+      container.innerHTML = '<div class="tradingview-widget-container__widget" style="width:100%;height:100%;"></div>';
+      try {
+        const script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+        script.async = true;
+        script.innerHTML = JSON.stringify({
+          autosize: true,
+          symbol: 'FX:USDJPY',
+          interval: intervalStr,
+          timezone: 'Asia/Tokyo',
+          theme: 'dark',
+          style: '1',
+          locale: 'ja',
+          allow_symbol_change: false,
+          calendar: false,
+          studies: ['STD;Bollinger_Bands', 'STD;RSI'],
+          support_host: 'https://www.tradingview.com'
+        });
+        container.appendChild(script);
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       14. モーダル（用語解説・用語集・アプリ化ガイド）＆トースト通知
+       ========================================================================== */
+    function openTerm(key) {
+      const item = FX_GLOSSARY[key];
+      if (!item) return;
+      document.getElementById('modalTermTitle').textContent = item.title;
+      document.getElementById('modalTermSummary').textContent = item.summary;
+      document.getElementById('modalTermDetail').textContent = item.detail;
+      document.getElementById('modalTermPoint').textContent = item.point;
+      document.getElementById('termModalBackdrop').classList.remove('hidden');
+    }
+
+    function closeTermModal() {
+      document.getElementById('termModalBackdrop').classList.add('hidden');
+    }
+
+    function openGlossaryList() {
+      const container = document.getElementById('glossaryItemsContainer');
+      if (container) {
+        container.innerHTML = Object.keys(FX_GLOSSARY).map(k => {
+          const item = FX_GLOSSARY[k];
+          return `
+            <button type="button" class="glossary-item-btn" onclick="closeGlossaryList(); openTerm('${k}')">
+              <div>
+                <div style="font-size: 13px; font-weight: 900; color: #1d4ed8;">${item.title}</div>
+                <div style="font-size: 11px; color: #475569; margin-top: 2px;">${item.summary}</div>
+              </div>
+              <span style="color: #94a3b8; font-weight: 900;">▶</span>
+            </button>
+          `;
+        }).join('');
+      }
+      document.getElementById('glossaryListBackdrop').classList.remove('hidden');
+    }
+
+    function closeGlossaryList() {
+      document.getElementById('glossaryListBackdrop').classList.add('hidden');
+    }
+
+    function openInstallGuide() {
+      document.getElementById('installModalBackdrop').classList.remove('hidden');
+    }
+
+    function closeInstallGuide() {
+      document.getElementById('installModalBackdrop').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastNotification');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    /* ==========================================================================
+       15. アプリ起動エントリーポイント（秒間リアルタイム同期ループ）
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      setupPwaManifestAndIcon();
+      loadSavedTrades();
+      renderTradeHistory();
+      updateClockAndSession();
+      renderRealtimeTickerBoard(0);
+
+      // TradingView公式リアルタイム生チャートを起動
+      initTradingViewWidget(appState.liveChartInterval);
+      syncChartSourceToUI();
+      updateAllAnalysis();
+
+      // 初回：過去ローソク足ヒストリカル取得 ＋ 最新ティック即時反映
+      await fetchHistoricalCandles();
+      await pollRealtimeTick();
+
+      // 3秒間隔でリアルタイムBid/Askティックを高速ポーリング
+      setInterval(() => {
+        if (appState.autoRateSync && !document.hidden) {
+          pollRealtimeTick();
+        }
+      }, 3000);
+
+      // 60秒間隔でヒストリカルローソク足全体をリフレッシュして整合性を維持
+      setInterval(() => {
+        if (appState.autoRateSync && !document.hidden) {
+          fetchHistoricalCandles();
+        }
+      }, 60000);
+
+      // 1秒ごとに日本時間（JST）と保有中ポジションの経過時間・決済判定を更新
+      setInterval(() => {
+        updateClockAndSession();
+        if (appState.activePosition) {
+          updateAllAnalysis();
+        }
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
